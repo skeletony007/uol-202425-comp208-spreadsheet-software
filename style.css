@@ -1,0 +1,45 @@
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+#toolbar {
+    display: flex;
+    gap: 10px;
+    padding: 10px;
+    background-color: #f4f4f4;
+    width: 100%;
+    justify-content: center;
+    border-bottom: 1px solid #ccc;
+}
+
+#spreadsheet-container {
+    margin-top: 10px;
+    overflow-x: auto;
+    width: 90%;
+    max-width: 1000px;
+}
+
+table {
+    border-collapse: collapse;
+    width: 100%;
+}
+
+th, td {
+    border: 1px solid #ccc;
+    padding: 8px;
+    min-width: 80px;
+    text-align: center;
+}
+
+th {
+    background-color: #f4f4f4;
+}
+
+td:focus {
+    outline: 2px solid blue;
+}

@@ -1,0 +1,271 @@
+let activeCell = null;
+let isEditingFormula = false;
+let cellData = {};
+let dependencyGraph = {};
+
+document.addEventListener("DOMContentLoaded", () => {
+  const rows = 10;
+  const cols = 10; //Will need to implement logic for AA to increase
+
+  const columnHeaders = document.getElementById("column-headers");
+  const tableBody = document.getElementById("spreadsheet-body");
+  const formulaBar = document.getElementById("formula-bar");
+
+  //Column Headers
+  for (let col = 0; col < cols; col++) {
+    let th = document.createElement("th");
+    th.textContent = col === 0 ? "" : String.fromCharCode(64 + col);
+    columnHeaders.appendChild(th);
+  }
+
+  //Row header things
+  for (let row = 1; row < rows; row++) {
+    let tr = document.createElement("tr");
+    let rowHead = document.createElement("th");
+    rowHead.textContent = row;
+    tr.appendChild(rowHead);
+
+    //Creates cells
+    for (let col = 0; col < cols - 1; col++) {
+      let cell = document.createElement("td");
+      cell.contentEditable = "true";
+
+      //Hidden cell data
+      let cellID = `${String.fromCharCode(65 + col)}${row}`; //A0, B0, C1, etc...
+      //cell.dataset.cell = cellID
+      cellData[cellID] = {
+        element: cell,
+        formula: null,
+        isBold: false,
+        isItalic: false,
+      };
+      dependencyGraph[cellID] = new Set();
+
+      //On single click, allow editing of computed value
+      cell.addEventListener("click", () => {
+        activeCell = cellID;
+        if (!isEditingFormula) {
+          handleCellSingleClick(cellID);
+        }
+      });
+
+      //On double click, allow editing of formula (And hide styling)
+      cell.addEventListener("dblclick", () => {
+        isEditingFormula = true;
+        handleCellDoubleClick(cellID);
+        cell.style.fontWeight = "normal";
+        cell.style.fontStyle = "normal";
+      });
+
+      //On unfocus, reapply styling, recompute formula, and update necessary cells
+      cell.addEventListener("blur", (event) => {
+        //console.log(cellData[cellID].isBold)
+        console.log("Hit blur");
+        applyStyling(cellID);
+        isEditingFormula = false;
+        //activeCell = null
+        if (cellData[cellID].formula) {
+          //console.log(cellData[cellID].formula)
+          cell.textContent = computeFormula(cellData[cellID].formula);
+
+          console.log("Hit the if in blur");
+          //let referenceID = value.substring(1).toUpperCase()
+
+          console.log("Checking for cycles between " + cellID + " and " + cellData[cellID].formula);
+
+          if (detectCycleDFS(cellID, cellData[cellID].formula)) {
+            cell.textContent = "Error";
+            cellData[cellData[cellID].formula].element.textContent = "Error";
+            updateDependencies(cellID);
+            return;
+          }
+        }
+
+        // if (cellData[cellID]) {
+        //     console.log("Hit the if in blur")
+        //     let referenceID = value.substring(1).toUpperCase()
+
+        //     if (detectCycleDFS(cellID, referenceID)) {
+        //         console.log("Checking for cycles")
+        //         cell.textContent = 'Error'
+        //         cellData[referenceID].element.textContent = 'Error'
+        //         return
+        //     }
+        // } else {
+        //     console.log("If not hit?")
+        // }
+
+        //handleCellInput(event, cellID)
+        updateDependencies(cellID);
+        applyStyling(cellID);
+        //console.log(cellData[cellID].formula)
+      });
+
+      //Mainly for formula bar update
+      cell.addEventListener("focus", () => {
+        isEditingFormula = true;
+        activeCell = cellID;
+        if (cellData[cellID].formula) {
+          formulaBar.value = cellData[cellID].formula;
+          //cell.textContent = cellData[cellID].formula
+        } else {
+          formulaBar.value = cell.textContent;
+        }
+      });
+
+      //Update cell on Enter press
+      cell.addEventListener("keypress", (event) => {
+        if (event.key === "Enter") {
+          event.preventDefault();
+          cell.blur();
+        }
+      });
+
+      cell.addEventListener("input", () => {
+        handleCellInput(event, cellID);
+      });
+
+      tr.appendChild(cell);
+    }
+
+    tableBody.appendChild(tr);
+  }
+
+  function handleCellInput(event, cellID) {
+    const cell = event.target;
+    const value = cell.textContent;
+    console.log("Value: " + value);
+
+    if (value.startsWith("=")) {
+      //For simple = formula
+      let referenceID = value.substring(1).toUpperCase(); //=a0 => A0 etc
+
+      if (cellData[referenceID]) {
+        cellData[cellID].formula = referenceID;
+
+        if (!dependencyGraph[referenceID]) {
+          //If no dependency cet (Should always be one)
+          dependencyGraph[referenceID] = new Set();
+        }
+        dependencyGraph[referenceID].add(cellID); //Add dependency, e.g. B0 referencing A0 adds B0 to A0's set
+        updateCell(cellID);
+      } else {
+        //Need to do anything?
+      }
+    } else {
+      cellData[cellID].formula = null; //Needs to be changed when we have non =CELL formulas
+      removeDependency(cellID);
+    }
+    formulaBar.value = value;
+    //console.log(value)
+  }
+
+  function handleCellSingleClick(cellID) {
+    let cell = cellData[cellID];
+
+    if (cell.formula) {
+      cell.element.textContent = computeFormula(cell.formula); //Show computed value
+    }
+  }
+
+  function handleCellDoubleClick(cellID) {
+    let cell = cellData[cellID];
+
+    if (cell.formula) {
+      cell.element.textContent = "=" + cell.formula; //Show formula (Only for = right now)
+    }
+  }
+
+  function updateCell(CellID) {
+    let cell = cellData[CellID];
+
+    if (cell.formula) {
+      //= formula calculation
+      let referencedCell = cellData[cell.formula];
+      if (referencedCell) {
+        cell.element.textContent = referencedCell.element.textContent;
+      } else {
+        cell.element.textContent = "Not Found";
+      }
+    }
+  }
+
+  function updateDependencies(cellID) {
+    if (dependencyGraph[cellID]) {
+      dependencyGraph[cellID].forEach((dependentCell) => {
+        if (cellData[cellID].element.textContent == "Error") {
+          //Propogate error text
+          console.log("Setting cell " + dependentCell + " to error");
+          cellData[dependentCell].element.textContent = "Error"; //Needs fixing, not catching middle of cycle chain?
+          return;
+        }
+        updateCell(dependentCell);
+        updateDependencies(dependentCell);
+      });
+    }
+  }
+
+  function removeDependency(cellID) {
+    Object.keys(dependencyGraph).forEach((key) => {
+      dependencyGraph[key].delete(cellID);
+    });
+  }
+
+  function detectCycleDFS(startCell, targetCell, visited = new Set()) {
+    if (!dependencyGraph[targetCell]) {
+      console.log("NO DEPENDENCIES");
+      return false; //No dependencies
+    }
+
+    if (visited.has(targetCell)) {
+      console.log("VISITED HAS CELL");
+      return true; //Cycle found
+    }
+
+    visited.add(targetCell);
+
+    for (let cell of dependencyGraph[targetCell]) {
+      //Main DFS traversal
+      if (detectCycleDFS(startCell, cell, visited)) {
+        console.log("One step true");
+        return true;
+      }
+    }
+
+    return false;
+  }
+
+  function computeFormula(refID) {
+    let refCell = cellData[refID];
+    return refCell ? refCell.element.textContent : "Not Found";
+  }
+});
+
+//#region Text stuff
+
+function toggleBold() {
+  if (activeCell && !isEditingFormula) {
+    cell = cellData[activeCell];
+    cell.isBold = !cell.isBold;
+    applyStyling(activeCell);
+  }
+}
+
+function toggleItalic() {
+  if (activeCell && !isEditingFormula) {
+    let cellInfo = cellData[activeCell];
+    cellInfo.isItalic = !cellInfo.isItalic;
+    applyStyling(activeCell);
+  }
+}
+
+function applyStyling(cellID) {
+  let cell = cellData[cellID];
+
+  if (!isEditingFormula) {
+    cell.element.style.fontWeight = cell.isBold ? "bold" : "normal";
+    cell.element.style.fontStyle = cell.isItalic ? "italic" : "normal";
+  }
+}
+
+///#endregion
