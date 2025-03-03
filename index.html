@@ -1,13 +1,49 @@
-<!doctype html>
+<!DOCTYPE html>
+
 <html lang="en">
-    <head>
-        <meta charset="UTF-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <link rel="stylesheet" href="style.css">
-        <title>Spreadsheet software</title>
-    </head>
-    <body>
-        <div id="spreadsheet"></div>
-        <script src="main.js"></script>
-    </body>
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="container">
+    <div id="dropdownToolbar">
+        <select>
+            <option value="option1">file</option>
+            <option value="option2">option2</option>
+        </select>
+        <select>
+            <option value="option1">options</option>
+            <option value="option2">option2</option>
+        </select>
+        <select>
+            <option value="option1">selection</option>
+            <option value="option2">option2</option>
+        </select>
+    </div>
+    <div id="toolbar">
+        <button id="boldButton"><b>B</b></button>
+        <button><u>U</u></button>
+        <button id="D"><i>I</i></button>
+        <button class="columnAdd" id="columnAdd">Add Column</button>
+
+    </div>
+</div>
+
+<div style="padding: 30px">
+
+</div>
+<div class ="tableDiv" id="tableDiv">
+    <table id="table">
+        <tbody id="tableBody">
+
+        </tbody>
+    </table>
+</div>
+<button id="rowAdd">Add 10 Rows</button>
+
+<script src="index.js"></script>
+</body>
+
 </html>
