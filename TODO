@@ -1,0 +1,2 @@
+- Visually update reference cells whenever the "source" changes
+- DFS resolve infinite reference recursion

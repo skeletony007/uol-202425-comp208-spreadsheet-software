@@ -17,13 +17,12 @@ see [index.html](./index.html).
   - [Table](#Table) array
     - [Column](#Column) array
       - [Cell](#Cell) array
-        - [Data](#Data) unit
+        - [BespokeType](#BespokeType) unit
 
-see [./main.js](./main.js).
+see [script.js](./src/script.js).
 
 # Assumptions
 
-- All entries a column have the same (result) type
 - Formulas are not stored in the CSV, only formula results\*
 
 \* Idea: Formulas could be exported seperately from CSV.
@@ -54,15 +53,11 @@ Attributes:
 
 Attributes:
 
-- data (just a [Data](#Data) instance)
+- data (just a [BespokeType](#BespokeType) implementation)
 
 Cell is about the structure of Data in Table, and has a `createElement()`
-method, which is why Cell is seperate from Data.
+method, which is why Cell is seperate from BespokeType.
 
-# Data
+# BespokeType
 
-Attributes:
-
-- type (can be transformed)
-- value
-- result (derived from value/formula)
+Implementations of BespokeType describe custom types.
