@@ -45,7 +45,7 @@ class Column {
 
           case cellData instanceof FormulaType:
             // data type formula is compatible with data types types from the result in sorting/comparison
-            const formulaRes = formulaEngine.evaluate(cellData.getValue());
+            const formulaRes = formulaEngine.evaluate(cellData);
             return Cell.getAvailableTypes().filter((dataType) => dataType.test(formulaRes));
 
           default:

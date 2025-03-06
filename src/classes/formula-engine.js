@@ -20,21 +20,22 @@ class FormulaEngine {
   }
 
   /**
-   * @param {string} formula
+   * @param {FormulaType} formula
    */
   evaluate(formula) {
-    const match = formula.match(/^=([A-Z]+)(\d+)$/); // Formula is a single-cell reference (e.g. "E4")
+    const formulaValue = formula.getValue();
+    const match = formulaValue.match(/^=([A-Z]+)(\d+)$/); // Formula is a single-cell reference (e.g. "E4")
     if (match) {
       const cellData = this.getTables()[0].getColumnById(match[1]).getCellById(match[2]).getData();
       switch (true) {
         case cellData instanceof FormulaType:
-          return this.evaluate(cellData.getValue());
+          return this.evaluate(cellData);
 
         default:
           return cellData.getValue();
       }
     } else {
-      return `Could not evaluate formula: ${formula}`;
+      return `Could not evaluate formula: ${formulaValue}`;
     }
   }
 }

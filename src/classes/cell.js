@@ -67,7 +67,7 @@ class Cell {
   renderAsText() {
     const data = this.getData();
     this.dataElement.textContent =
-      data instanceof FormulaType ? formulaEngine.evaluate(data.getValue()) : data.getValue();
+      data instanceof FormulaType ? formulaEngine.evaluate(data) : data.getValue();
 
     return this;
   }
