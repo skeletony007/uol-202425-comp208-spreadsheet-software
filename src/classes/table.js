@@ -1,4 +1,3 @@
-
 class Table {
   //TODO: Ensure all added columns have the correct number of cells
 
