@@ -1,5 +1,5 @@
 class Cell {
-  static availableTypes = [BespokeText, BespokeNumber, BespokeDate, Formula];
+  static availableTypes = [TextType, NumberType, DateType, FormulaType];
   static style = {
     dataElement: {
       height: "20px",
@@ -15,21 +15,22 @@ class Cell {
       boxSizing: "border-box",
     },
   };
+  static invalidDataTypeError = new TypeError("Cell content must be an instance of a valid data type");
 
   data;
   dataElement;
 
-  /** @param {BespokeType} data */
+  /** @param {DataType} data */
   constructor(data) {
-    if (!Cell.availableTypes.some((bespokeType) => data instanceof bespokeType)) {
-      throw new TypeError("Cell content must be an instance of a valid BespokeType");
+    if (!Cell.availableTypes.some((dataType) => data instanceof dataType)) {
+      throw Cell.invalidDataTypeError;
     }
 
     this.setData(data);
   }
 
   getCompatibleTypes() {
-    return Cell.availableTypes.filter((bespokeType) => bespokeType.test(this.getData().getValue()));
+    return Cell.availableTypes.filter((dataType) => dataType.test(this.getData().getValue()));
   }
 
   getData() {
@@ -37,8 +38,8 @@ class Cell {
   }
 
   setData(data) {
-    if (!Cell.availableTypes.some((bespokeType) => data instanceof bespokeType)) {
-      throw new TypeError("Cell content must be an instance of a valid BespokeType");
+    if (!Cell.availableTypes.some((dataType) => data instanceof dataType)) {
+      throw Cell.invalidDataTypeError;
     }
 
     this.data = data;
@@ -54,13 +55,15 @@ class Cell {
     this.dataElement.addEventListener("click", this.renderAsInput.bind(this));
 
     rowElement.appendChild(this.dataElement);
-    this.renderAsValue();
+    this.renderAsText();
 
     return rowElement;
   }
 
-  renderAsValue() {
-    this.dataElement.textContent = this.getData().getValue();
+  renderAsText() {
+    const data = this.getData();
+    this.dataElement.textContent =
+      data instanceof FormulaType ? formulaEngine.evaluate(data.getValue()) : data.getValue();
 
     return this;
   }
@@ -70,25 +73,23 @@ class Cell {
 
     Object.assign(inputElement.style, Cell.style.inputElement);
 
-    const data = this.getData();
     inputElement.type = "text";
-    inputElement.value = data instanceof Formula ? data.getFormula() : data.getValue();
+    inputElement.value = this.getData().getValue();
 
     inputElement.addEventListener("input", (e) => {
       const value = e.target.value;
       const matchingType = Cell.availableTypes
-        .filter((bespokeType) => bespokeType.test(value))
+        .filter((dataType) => dataType.test(value))
         .sort((a, b) => b.getRank() - a.getRank())[0];
 
       if (!matchingType) {
-        throw new Error(
-          "Cell input did not match any available type. This should never happen because BespokeText.test() always succeeds.",
-        );
+        // This should never happen because test() always succeeds for data type text
+        throw new Error("Cell input did not match any available data type");
       }
 
       this.setData(matchingType.parse(value));
     });
-    inputElement.addEventListener("blur", this.renderAsValue.bind(this));
+    inputElement.addEventListener("blur", this.renderAsText.bind(this));
 
     this.dataElement.innerHTML = "";
     this.dataElement.appendChild(inputElement);

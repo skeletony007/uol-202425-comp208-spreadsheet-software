@@ -8,9 +8,9 @@ class Column {
 
   /**
    * @param {Cell[]} cells
-   * @param {BespokeType} bestFitType Overall column bespokeType
+   * @param {DataType} bestFitType Overall column data type
    */
-  constructor(cells = [], bestFitType = BespokeText) {
+  constructor(cells = [], bestFitType = TextType) {
     this.setCells(cells);
     this.setBestFitType(bestFitType);
   }
@@ -37,15 +37,15 @@ class Column {
   getCompatibleTypes() {
     return this.getCells()
       .map((cell) => cell.getCompatibleTypes())
-      .reduce((acc, types) => acc.filter((bespokeType) => types.includes(bespokeType)));
+      .reduce((acc, types) => acc.filter((dataType) => types.includes(dataType)));
   }
 
-  setBestFitType(bespokeType) {
-    if (!this.getCompatibleTypes().includes(bespokeType)) {
-      throw new Error(`Best fit type is not compatible with this column: ${bespokeType}`);
+  setBestFitType(dataType) {
+    if (!this.getCompatibleTypes().includes(dataType)) {
+      throw new Error(`Best fit type is not compatible with this column: ${dataType}`);
     }
 
-    this.bestFitType = bespokeType;
+    this.bestFitType = dataType;
 
     return this;
   }
@@ -61,7 +61,7 @@ class Column {
 
   createElement() {
     const columnElement = document.createElement("table");
-    const thead = document.createElement("thead"); // bespokeType selector/header/formula buttons
+    const thead = document.createElement("thead"); // data type selector/header/formula buttons
     const tbody = document.createElement("tbody"); // the cells
 
     const renderCells = () => {
@@ -74,11 +74,11 @@ class Column {
     const populateOptions = () => {
       typeSelector.innerHTML = "";
       const compatibleTypes = this.getCompatibleTypes();
-      compatibleTypes.forEach((bespokeType) => {
+      compatibleTypes.forEach((dataType) => {
         const option = document.createElement("option");
-        const bespokeTypeName = bespokeType.getName();
-        option.value = bespokeTypeName;
-        option.textContent = bespokeTypeName;
+        const dataTypeName = dataType.getName();
+        option.value = dataTypeName;
+        option.textContent = dataTypeName;
         typeSelector.appendChild(option);
       });
       typeSelector.value = this.getBestFitType().getName();
@@ -86,8 +86,8 @@ class Column {
     typeSelector.addEventListener("focus", populateOptions);
     typeSelector.addEventListener("change", (event) => {
       const typesByName = new Map(
-        this.getCompatibleTypes().map((bespokeType) => {
-          return [bespokeType.getName(), bespokeType];
+        this.getCompatibleTypes().map((dataType) => {
+          return [dataType.getName(), dataType];
         }),
       );
       this.setBestFitType(typesByName.get(event.target.value));

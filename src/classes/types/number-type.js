@@ -1,4 +1,4 @@
-class BespokeNumber extends BespokeType {
+class NumberType extends DataType {
   static typeName = "number";
   static rank = 1;
 
@@ -7,6 +7,6 @@ class BespokeNumber extends BespokeType {
   }
 
   static parse(value) {
-    return new BespokeNumber(String(parseFloat(value)));
+    return new NumberType(String(parseFloat(value)));
   }
 }

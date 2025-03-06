@@ -1,4 +1,4 @@
-class BespokeDate extends BespokeType {
+class DateType extends DataType {
   static typeName = "date";
   static patterns = [
     /^\d{4}[01]\d[0-3]\d$/, // YYYYMMDD (e.g., 20250201)
@@ -8,6 +8,6 @@ class BespokeDate extends BespokeType {
   static rank = 3;
 
   static parse(value) {
-    return new BespokeDate(String(new Date(value)));
+    return new DateType(String(new Date(value)));
   }
 }

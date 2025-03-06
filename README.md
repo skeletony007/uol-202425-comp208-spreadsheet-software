@@ -2,12 +2,12 @@
 
 Prototype HTML form with:
 
-- bespoke data types (TypeSystem and Data classes)
+- bespoke data types (DataType implementations)
 - rows (Cell class)
 - columns (Column class)
 - multi-table system (Table class)
 - formulas (FormulaEngine class)
-- csv parser
+- csv parser (helper functions)
 
 see [index.html](./index.html).
 
@@ -17,15 +17,13 @@ see [index.html](./index.html).
   - [Table](#Table) array
     - [Column](#Column) array
       - [Cell](#Cell) array
-        - [BespokeType](#BespokeType) unit
+        - [DataType](#DataType) implementation
 
 see [script.js](./src/script.js).
 
 # Assumptions
 
-- Formulas are not stored in the CSV, only formula results\*
-
-\* Idea: Formulas could be exported seperately from CSV.
+- Formulas are not stored in the CSV, only formula results.
 
 # FormulaEngine
 
@@ -53,11 +51,11 @@ Attributes:
 
 Attributes:
 
-- data (just a [BespokeType](#BespokeType) implementation)
+- data (just a [DataType](#DataType) implementation)
 
 Cell is about the structure of Data in Table, and has a `createElement()`
-method, which is why Cell is seperate from BespokeType.
+method, which is why Cell is seperate from DataType.
 
-# BespokeType
+# DataType
 
-Implementations of BespokeType describe custom types.
+Implementations of DataType describe custom types.
