@@ -1,6 +1,6 @@
 class NumberType extends DataType {
   static typeName = "number";
-  static rank = 1;
+  static rank = 2;
 
   static test(value) {
     return !isNaN(value) && !isNaN(parseFloat(value));

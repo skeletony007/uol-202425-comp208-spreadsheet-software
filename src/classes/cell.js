@@ -1,5 +1,5 @@
 class Cell {
-  static availableTypes = [TextType, NumberType, DateType, FormulaType];
+  static availableTypes = [NullType, TextType, NumberType, DateType, FormulaType];
   static style = {
     dataElement: {
       height: "20px",
@@ -21,16 +21,20 @@ class Cell {
   dataElement;
 
   /** @param {DataType} data */
-  constructor(data) {
-    if (!Cell.availableTypes.some((dataType) => data instanceof dataType)) {
+  constructor(data = new NullType()) {
+    if (!Cell.getAvailableTypes().some((dataType) => data instanceof dataType)) {
       throw Cell.invalidDataTypeError;
     }
 
     this.setData(data);
   }
 
+  static getAvailableTypes() {
+    return this.availableTypes;
+  }
+
   getCompatibleTypes() {
-    return Cell.availableTypes.filter((dataType) => dataType.test(this.getData().getValue()));
+    return Cell.getAvailableTypes().filter((dataType) => dataType.test(this.getData().getValue()));
   }
 
   getData() {
@@ -38,7 +42,7 @@ class Cell {
   }
 
   setData(data) {
-    if (!Cell.availableTypes.some((dataType) => data instanceof dataType)) {
+    if (!Cell.getAvailableTypes().some((dataType) => data instanceof dataType)) {
       throw Cell.invalidDataTypeError;
     }
 
@@ -78,12 +82,12 @@ class Cell {
 
     inputElement.addEventListener("input", (e) => {
       const value = e.target.value;
-      const matchingType = Cell.availableTypes
+      const matchingType = Cell.getAvailableTypes()
         .filter((dataType) => dataType.test(value))
         .sort((a, b) => b.getRank() - a.getRank())[0];
 
       if (!matchingType) {
-        // This should never happen because test() always succeeds for data type text
+        // This should never happen because test() always succeeds for data type null or text
         throw new Error("Cell input did not match any available data type");
       }
 

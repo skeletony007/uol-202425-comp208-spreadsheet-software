@@ -36,13 +36,28 @@ class Column {
 
   getCompatibleTypes() {
     return this.getCells()
-      .map((cell) => cell.getCompatibleTypes())
-      .reduce((acc, types) => acc.filter((dataType) => types.includes(dataType)));
+      .map((cell) => {
+        const cellData = cell.getData();
+        switch (true) {
+          case cellData instanceof NullType:
+            // data type null is compatible with all other data types types in sorting/comparison
+            return Cell.getAvailableTypes();
+
+          case cellData instanceof FormulaType:
+            // data type formula is compatible with data types types from the result in sorting/comparison
+            const formulaRes = formulaEngine.evaluate(cellData.getValue());
+            return Cell.getAvailableTypes().filter((dataType) => dataType.test(formulaRes));
+
+          default:
+            return cell.getCompatibleTypes();
+        }
+      })
+      .reduce((acc, dataTypes) => acc.filter((dataType) => dataTypes.includes(dataType)));
   }
 
   setBestFitType(dataType) {
     if (!this.getCompatibleTypes().includes(dataType)) {
-      throw new Error(`Best fit type is not compatible with this column: ${dataType}`);
+      throw new Error(`Best fit type is not compatible with this column: ${dataType.getName()}`);
     }
 
     this.bestFitType = dataType;

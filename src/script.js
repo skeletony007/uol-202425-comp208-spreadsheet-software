@@ -9,8 +9,17 @@ function arrayToTable(tableName = "", array) {
   const columnCount = array.reduce((max, tableElement) => Math.max(max, tableElement.length), 0);
 
   for (let i = 0; i < columnCount; i++) {
-    // Initially assume all values are of data type text
-    const column = new Column(array.map((row) => new Cell(new TextType(i < row.length ? row[i] : ""))));
+    const column = new Column(
+      array.map((row) => {
+        const value = i < row.length ? row[i] : "";
+        return new Cell(
+          Cell.getAvailableTypes()
+            .filter((dataType) => dataType.test(value))
+            .sort((a, b) => b.getRank() - a.getRank())[0]
+            .parse(value),
+        );
+      }),
+    );
 
     columns.push(column.setBestFitType(column.getCompatibleTypes().sort((a, b) => b.getRank() - a.getRank())[0]));
   }
