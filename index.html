@@ -3,11 +3,25 @@
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <link rel="stylesheet" href="style.css">
-        <title>Spreadsheet software</title>
+        <title>Spreadsheet Prototype</title>
+        <link rel="stylesheet" href="style.css" />
+        <script src="script.js"></script>
     </head>
     <body>
-        <div id="spreadsheet"></div>
-        <script src="main.js"></script>
+        <div id="toolbar">
+            <button onclick="toggleBold()">B</button>
+            <button onclick="toggleItalic()">I</button>
+            <!-- <button onclick="changeColor()">🎨</button> -->
+            <input type="text" id="formula-bar" placeholder="Enter a formula or select a cell" />
+        </div>
+
+        <div id="spreadsheet-container">
+            <table>
+                <thead>
+                    <tr id="column-headers"></tr>
+                </thead>
+                <tbody id="spreadsheet-body"></tbody>
+            </table>
+        </div>
     </body>
 </html>
