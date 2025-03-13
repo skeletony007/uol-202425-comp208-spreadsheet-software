@@ -5,7 +5,7 @@ let dependencyGraph = {};
 
 document.addEventListener("DOMContentLoaded", () => {
   const rows = 10;
-  const cols = 710; //Will need to implement logic for AA to increase
+  const cols = 30; //Will need to implement logic for AA to increase
 
   const columnHeaders = document.getElementById("column-headers");
   const tableBody = document.getElementById("spreadsheet-body");
@@ -32,7 +32,8 @@ document.addEventListener("DOMContentLoaded", () => {
       cell.contentEditable = "true";
 
       //Hidden cell data
-      let cellID = `${String.fromCharCode(65 + col)}${row}`; //A0, B0, C1, etc...
+      //let cellID = `${String.fromCharCode(65 + col)}${row}`; //A0, B0, C1, etc...
+      let cellID = `${getColumnHeader(col+1)}${row}`;
       //cell.dataset.cell = cellID
       cellData[cellID] = {
         element: cell,
@@ -46,7 +47,7 @@ document.addEventListener("DOMContentLoaded", () => {
       cell.addEventListener("click", () => {
         activeCell = cellID;
         if (!isEditingFormula) {
-          handleCellSingleClick(cellID);
+          handleCellSingleClick(cellID);          
         }
       });
 
@@ -140,6 +141,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (value.startsWith("=")) {
       //For simple = formula
       let referenceID = value.substring(1).toUpperCase(); //=a0 => A0 etc
+      console.log(referenceID);
 
       if (cellData[referenceID]) {
         cellData[cellID].formula = referenceID;
