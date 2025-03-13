@@ -242,7 +242,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function evaluateFormula(formula) {
     if (!formula || typeof formula !== "string") {
-      return "Guli";
+      return null;
     }
 
     if (isValidSumFormula(formula)) {
@@ -252,8 +252,6 @@ document.addEventListener("DOMContentLoaded", () => {
     } else {
       return "Formula error";
     }
-
-    return "Gang";
   }
 
   function computeSum(formula) {
