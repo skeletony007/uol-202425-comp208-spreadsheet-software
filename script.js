@@ -61,19 +61,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
       //On unfocus, reapply styling, recompute formula, and update necessary cells
       cell.addEventListener("blur", (event) => {
-        //console.log(cellData[cellID].isBold)
-        console.log("Hit blur");
         applyStyling(cellID);
         isEditingFormula = false;
-        //activeCell = null
         if (cellData[cellID].formula) {
-          //console.log(cellData[cellID].formula)
-          cell.textContent = computeFormula(cellData[cellID].formula);
-
-          console.log("Hit the if in blur");
-          //let referenceID = value.substring(1).toUpperCase()
-
-          console.log("Checking for cycles between " + cellID + " and " + cellData[cellID].formula);
+          cell.textContent = evaluateFormula(cellData[cellID].formula);
 
           if (detectCycleDFS(cellID, cellData[cellID].formula)) {
             cell.textContent = "Error";
@@ -83,24 +74,8 @@ document.addEventListener("DOMContentLoaded", () => {
           }
         }
 
-        // if (cellData[cellID]) {
-        //     console.log("Hit the if in blur")
-        //     let referenceID = value.substring(1).toUpperCase()
-
-        //     if (detectCycleDFS(cellID, referenceID)) {
-        //         console.log("Checking for cycles")
-        //         cell.textContent = 'Error'
-        //         cellData[referenceID].element.textContent = 'Error'
-        //         return
-        //     }
-        // } else {
-        //     console.log("If not hit?")
-        // }
-
-        //handleCellInput(event, cellID)
         updateDependencies(cellID);
         applyStyling(cellID);
-        //console.log(cellData[cellID].formula)
       });
 
       //Mainly for formula bar update
@@ -109,7 +84,6 @@ document.addEventListener("DOMContentLoaded", () => {
         activeCell = cellID;
         if (cellData[cellID].formula) {
           formulaBar.value = cellData[cellID].formula;
-          //cell.textContent = cellData[cellID].formula
         } else {
           formulaBar.value = cell.textContent;
         }
@@ -136,16 +110,16 @@ document.addEventListener("DOMContentLoaded", () => {
   function handleCellInput(event, cellID) {
     const cell = event.target;
     const value = cell.textContent;
-    console.log("Value: " + value);
 
     if (value.startsWith("=")) {
+      //Need to sort all this out so it's not 300 if value.starts lines
       //For simple = formula
       let referenceID = value.substring(1).toUpperCase(); //=a0 => A0 etc
-      console.log(referenceID);
 
-      if (value.startsWith("=SUM(")) {
-        let sumResult = computeSum(referenceID)
-        cell.textContent = sumResult
+      if (isValidSumFormula(value)) {
+        let sumResult = computeSum(referenceID);
+        cell.textContent = sumResult;
+        cellData[cellID].formula = referenceID;
         return;
       }
 
@@ -166,14 +140,13 @@ document.addEventListener("DOMContentLoaded", () => {
       removeDependency(cellID);
     }
     formulaBar.value = value;
-    //console.log(value)
   }
 
   function handleCellSingleClick(cellID) {
     let cell = cellData[cellID];
 
     if (cell.formula) {
-      cell.element.textContent = computeFormula(cell.formula); //Show computed value
+      cell.element.textContent = evaluateFormula(cell.formula); //Show computed value
     }
   }
 
@@ -188,12 +161,20 @@ document.addEventListener("DOMContentLoaded", () => {
   function updateCell(CellID) {
     let cell = cellData[CellID];
 
-    if (cell.formula) {
-      //= formula calculation
+    if (!cell.formula) return;
+
+    let formula = cell.formula.toUpperCase();
+    console.log("Formula is: " + formula);
+
+    if (isValidSumFormula(formula)) {
+      cell.element.textContent = computeSum(formula);
+    } else {
       let referencedCell = cellData[cell.formula];
       if (referencedCell) {
+        console.log("Fired 4");
         cell.element.textContent = referencedCell.element.textContent;
       } else {
+        console.log("Fired 5");
         cell.element.textContent = "Not Found";
       }
     }
@@ -249,25 +230,45 @@ document.addEventListener("DOMContentLoaded", () => {
     return refCell ? refCell.element.textContent : "Not Found";
   }
 
+  function evaluateFormula(formula) {
+    if (!formula || typeof formula !== "string") {
+      return "Guli";
+    }
+
+    if (isValidSumFormula(formula)) {
+      return computeSum(formula);
+    } else if (cellData[formula]) {
+      return computeFormula(formula);
+    } else {
+      return "Formula error";
+    }
+
+    return "Gang";
+  }
+
   function computeSum(formula) {
     let match = formula.match(/^SUM\(([^)]+)\)$/i);
-    if (!match) {return;}
+    if (!match) {
+      return;
+    }
     let range = match[1];
     let cells = getCellsInRange(range);
 
     console.log(cells);
-    
+    if (!cells) {
+      return;
+    }
 
     sum = 0;
-    cells.forEach(cellID => {
+    cells.forEach((cellID) => {
       let cellVal = cellData[cellID].element.textContent;
       console.log(cellVal);
-      
+
       let num = parseFloat(cellVal);
       if (!isNaN(num)) {
         sum += num;
       }
-    })
+    });
 
     return sum;
   }
@@ -275,6 +276,10 @@ document.addEventListener("DOMContentLoaded", () => {
   function getCellsInRange(range) {
     let match = range.match(/^([A-Z]+)(\d+):([A-Z]+)(\d+)$/);
     console.log(match);
+
+    if (!match) {
+      return;
+    }
 
     let [, startCol, startRow, endCol, endRow] = match; //Assign and trim off full match at start
 
@@ -298,6 +303,26 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     return selectedCells;
+  }
+
+  function isValidSumFormula(formula) {
+    console.log("Testing sum: " + formula);
+    if (formula.startsWith("=")) {
+      formula = formula.substring(1);
+    }
+    let match = formula
+      .trim()
+      .toUpperCase()
+      .match(/^SUM\(([A-Z]+\d+):([A-Z]+\d+)\)$/);
+    console.log(match)
+    if (!match) return false;
+
+    let [, startCell, endCell] = match;
+    return isValidCellReference(startCell) && isValidCellReference(endCell);
+  }
+
+  function isValidCellReference(cell) {
+    return /^[A-Z]+[0-9]+$/.test(cell);
   }
 
   function getColumnHeader(col) {
