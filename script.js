@@ -33,7 +33,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       //Hidden cell data
       //let cellID = `${String.fromCharCode(65 + col)}${row}`; //A0, B0, C1, etc...
-      let cellID = `${getColumnHeader(col+1)}${row}`;
+      let cellID = `${getColumnHeader(col + 1)}${row}`;
       //cell.dataset.cell = cellID
       cellData[cellID] = {
         element: cell,
@@ -47,7 +47,7 @@ document.addEventListener("DOMContentLoaded", () => {
       cell.addEventListener("click", () => {
         activeCell = cellID;
         if (!isEditingFormula) {
-          handleCellSingleClick(cellID);          
+          handleCellSingleClick(cellID);
         }
       });
 
@@ -243,6 +243,34 @@ document.addEventListener("DOMContentLoaded", () => {
     return refCell ? refCell.element.textContent : "Not Found";
   }
 
+  function getCellsInRange(range) {
+    let match = range.match(/^([A-Z]+)(\d+):([A-Z]+)(\d+)$/);
+    console.log(match);
+
+    let [, startCol, startRow, endCol, endRow] = match; //Assign and trim off full match at start
+
+    startRow = parseInt(startRow);
+    endRow = parseInt(endRow);
+    startCol = getColumnIndex(startCol);
+    endCol = getColumnIndex(endCol);
+
+    let selectedCells = [];
+    console.log("End row is: " + endRow);
+
+    for (let row = startRow; row <= endRow; row++) {
+      console.log("Checking row: " + row);
+
+      for (let col = startCol; col <= endCol; col++) {
+        let cellID = `${getColumnHeader(col)}${row}`;
+        console.log(cellID);
+
+        selectedCells.push(cellID);
+      }
+    }
+
+    return selectedCells;
+  }
+
   function getColumnHeader(col) {
     let label = "";
     while (col > 0) {
@@ -251,6 +279,14 @@ document.addEventListener("DOMContentLoaded", () => {
       col = Math.floor((col - 1) / 26);
     }
     return label;
+  }
+
+  function getColumnIndex(col) {
+    let index = 0;
+    for (let i = 0; i < col.length; i++) {
+      index = index * 26 + (col.charCodeAt(i) - 64);
+    }
+    return index;
   }
 });
 
@@ -280,5 +316,4 @@ function applyStyling(cellID) {
     cell.element.style.fontStyle = cell.isItalic ? "italic" : "normal";
   }
 }
-
 ///#endregion
