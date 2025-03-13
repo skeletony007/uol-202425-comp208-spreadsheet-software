@@ -129,7 +129,7 @@ document.addEventListener("DOMContentLoaded", () => {
         let cellsInRange = getCellsInRange(range);
 
         if (cellsInRange.includes(cellID)) {
-          cellData[cellID].element.textContent = "ERROR"
+          cellData[cellID].element.textContent = "ERROR";
           return;
         }
 
@@ -203,7 +203,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (cellData[cellID].element.textContent == "Error") {
           //Propogate error text
           console.log("Setting cell " + dependentCell + " to error");
-          cellData[dependentCell].element.textContent = "Error"; 
+          cellData[dependentCell].element.textContent = "Error";
           return;
         }
         updateCell(dependentCell);
@@ -219,13 +219,13 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function clearOldDependencies(cellID) {
-    Object.keys(dependencyGraph).forEach(refCell => {
-        dependencyGraph[refCell].delete(cellID);
-        if (dependencyGraph[refCell].size === 0) {
-            delete dependencyGraph[refCell]; // Clean up empty entries
-        }
+    Object.keys(dependencyGraph).forEach((refCell) => {
+      dependencyGraph[refCell].delete(cellID);
+      if (dependencyGraph[refCell].size === 0) {
+        delete dependencyGraph[refCell]; // Clean up empty entries
+      }
     });
-}
+  }
 
   function detectCycleDFS(startCell, targetCell, visited = new Set()) {
     if (!dependencyGraph[targetCell]) {
