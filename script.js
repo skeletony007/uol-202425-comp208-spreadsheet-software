@@ -41,7 +41,7 @@ document.addEventListener("DOMContentLoaded", () => {
         isBold: false,
         isItalic: false,
       };
-      dependencyGraph[cellID] = new Set();
+      //dependencyGraph[cellID] = new Set();
 
       //On single click, allow editing of computed value
       cell.addEventListener("click", () => {
@@ -115,7 +115,7 @@ document.addEventListener("DOMContentLoaded", () => {
       //Need to sort all this out so it's not 300 if value.starts lines
       //For simple = formula
       let referenceID = value.substring(1).toUpperCase(); //=a0 => A0 etc
-
+      clearOldDependencies(cellID);
       if (isValidSumFormula(value)) {
         let sumResult = computeSum(referenceID);
         cell.textContent = sumResult;
@@ -136,7 +136,6 @@ document.addEventListener("DOMContentLoaded", () => {
         });
 
         updateCell(cellID);
-        return;
       }
 
       if (cellData[referenceID]) {
@@ -199,7 +198,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (cellData[cellID].element.textContent == "Error") {
           //Propogate error text
           console.log("Setting cell " + dependentCell + " to error");
-          cellData[dependentCell].element.textContent = "Error"; //Needs fixing, not catching middle of cycle chain?
+          cellData[dependentCell].element.textContent = "Error"; 
           return;
         }
         updateCell(dependentCell);
@@ -213,6 +212,15 @@ document.addEventListener("DOMContentLoaded", () => {
       dependencyGraph[key].delete(cellID);
     });
   }
+
+  function clearOldDependencies(cellID) {
+    Object.keys(dependencyGraph).forEach(refCell => {
+        dependencyGraph[refCell].delete(cellID);
+        if (dependencyGraph[refCell].size === 0) {
+            delete dependencyGraph[refCell]; // Clean up empty entries
+        }
+    });
+}
 
   function detectCycleDFS(startCell, targetCell, visited = new Set()) {
     if (!dependencyGraph[targetCell]) {
