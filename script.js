@@ -64,7 +64,7 @@ document.addEventListener("DOMContentLoaded", () => {
         applyStyling(cellID);
         isEditingFormula = false;
         if (cellData[cellID].formula) {
-          cell.textContent = evaluateFormula(cellData[cellID].formula);
+          cell.textContent = evaluateFormula(cellData[cellID].formula, cellID);
 
           if (detectCycleDFS(cellID, cellData[cellID].formula)) {
             cell.textContent = "Error";
@@ -128,6 +128,11 @@ document.addEventListener("DOMContentLoaded", () => {
         let range = match[1];
         let cellsInRange = getCellsInRange(range);
 
+        if (cellsInRange.includes(cellID)) {
+          cellData[cellID].element.textContent = "ERROR"
+          return;
+        }
+
         cellsInRange.forEach((refCell) => {
           if (!dependencyGraph[refCell]) {
             dependencyGraph[refCell] = new Set();
@@ -161,7 +166,7 @@ document.addEventListener("DOMContentLoaded", () => {
     let cell = cellData[cellID];
 
     if (cell.formula) {
-      cell.element.textContent = evaluateFormula(cell.formula); //Show computed value
+      cell.element.textContent = evaluateFormula(cell.formula, cellID); //Show computed value
     }
   }
 
@@ -180,8 +185,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
     let formula = cell.formula.toUpperCase();
 
-    if (isValidSumFormula(formula)) {
-      cell.element.textContent = computeSum(formula);
+    if (isValidSumFormula(formula, CellID)) {
+      cell.element.textContent = computeSum(formula, CellID);
     } else {
       let referencedCell = cellData[cell.formula];
       if (referencedCell) {
@@ -248,13 +253,13 @@ document.addEventListener("DOMContentLoaded", () => {
     return refCell ? refCell.element.textContent : "Not Found";
   }
 
-  function evaluateFormula(formula) {
+  function evaluateFormula(formula, currentCell) {
     if (!formula || typeof formula !== "string") {
       return null;
     }
 
     if (isValidSumFormula(formula)) {
-      return computeSum(formula);
+      return computeSum(formula, currentCell);
     } else if (cellData[formula]) {
       return computeFormula(formula);
     } else {
@@ -262,7 +267,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  function computeSum(formula) {
+  function computeSum(formula, currentCell) {
     let match = formula.match(/^SUM\(([^)]+)\)$/i);
     if (!match) {
       return;
@@ -272,6 +277,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (!cells) {
       return;
+    }
+
+    if (cells.includes(currentCell)) {
+      return "ERROR";
+    }
+
+    if (detectCycleDFS(currentCell, currentCell)) {
+      return "ERROR";
     }
 
     sum = 0;
