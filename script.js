@@ -143,6 +143,12 @@ document.addEventListener("DOMContentLoaded", () => {
       let referenceID = value.substring(1).toUpperCase(); //=a0 => A0 etc
       console.log(referenceID);
 
+      if (value.startsWith("=SUM(")) {
+        let sumResult = computeSum(referenceID)
+        cell.textContent = sumResult
+        return;
+      }
+
       if (cellData[referenceID]) {
         cellData[cellID].formula = referenceID;
 
@@ -241,6 +247,29 @@ document.addEventListener("DOMContentLoaded", () => {
   function computeFormula(refID) {
     let refCell = cellData[refID];
     return refCell ? refCell.element.textContent : "Not Found";
+  }
+
+  function computeSum(formula) {
+    let match = formula.match(/^SUM\(([^)]+)\)$/i);
+    if (!match) {return;}
+    let range = match[1];
+    let cells = getCellsInRange(range);
+
+    console.log(cells);
+    
+
+    sum = 0;
+    cells.forEach(cellID => {
+      let cellVal = cellData[cellID].element.textContent;
+      console.log(cellVal);
+      
+      let num = parseFloat(cellVal);
+      if (!isNaN(num)) {
+        sum += num;
+      }
+    })
+
+    return sum;
   }
 
   function getCellsInRange(range) {
