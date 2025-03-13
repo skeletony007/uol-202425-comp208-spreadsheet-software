@@ -5,7 +5,7 @@ let dependencyGraph = {};
 
 document.addEventListener("DOMContentLoaded", () => {
   const rows = 10;
-  const cols = 10; //Will need to implement logic for AA to increase
+  const cols = 710; //Will need to implement logic for AA to increase
 
   const columnHeaders = document.getElementById("column-headers");
   const tableBody = document.getElementById("spreadsheet-body");
@@ -14,7 +14,8 @@ document.addEventListener("DOMContentLoaded", () => {
   //Column Headers
   for (let col = 0; col < cols; col++) {
     let th = document.createElement("th");
-    th.textContent = col === 0 ? "" : String.fromCharCode(64 + col);
+    //th.textContent = col === 0 ? "" : String.fromCharCode(64 + col);
+    th.textContent = col === 0 ? "" : getColumnHeader(col);
     columnHeaders.appendChild(th);
   }
 
@@ -238,6 +239,16 @@ document.addEventListener("DOMContentLoaded", () => {
   function computeFormula(refID) {
     let refCell = cellData[refID];
     return refCell ? refCell.element.textContent : "Not Found";
+  }
+
+  function getColumnHeader(col) {
+    let label = "";
+    while (col > 0) {
+      let letterNum = (col - 1) % 26;
+      label = String.fromCharCode(65 + letterNum) + label;
+      col = Math.floor((col - 1) / 26);
+    }
+    return label;
   }
 });
 
