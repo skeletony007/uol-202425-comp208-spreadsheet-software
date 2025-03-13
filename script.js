@@ -120,6 +120,22 @@ document.addEventListener("DOMContentLoaded", () => {
         let sumResult = computeSum(referenceID);
         cell.textContent = sumResult;
         cellData[cellID].formula = referenceID;
+
+        let match = referenceID.match(/^SUM\(([^)]+)\)$/i);
+        if (!match) {
+          return;
+        }
+        let range = match[1];
+        let cellsInRange = getCellsInRange(range);
+
+        cellsInRange.forEach((refCell) => {
+          if (!dependencyGraph[refCell]) {
+            dependencyGraph[refCell] = new Set();
+          }
+          dependencyGraph[refCell].add(cellID);
+        });
+
+        updateCell(cellID);
         return;
       }
 
@@ -164,17 +180,14 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!cell.formula) return;
 
     let formula = cell.formula.toUpperCase();
-    console.log("Formula is: " + formula);
 
     if (isValidSumFormula(formula)) {
       cell.element.textContent = computeSum(formula);
     } else {
       let referencedCell = cellData[cell.formula];
       if (referencedCell) {
-        console.log("Fired 4");
         cell.element.textContent = referencedCell.element.textContent;
       } else {
-        console.log("Fired 5");
         cell.element.textContent = "Not Found";
       }
     }
@@ -203,12 +216,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function detectCycleDFS(startCell, targetCell, visited = new Set()) {
     if (!dependencyGraph[targetCell]) {
-      console.log("NO DEPENDENCIES");
       return false; //No dependencies
     }
 
     if (visited.has(targetCell)) {
-      console.log("VISITED HAS CELL");
       return true; //Cycle found
     }
 
@@ -217,7 +228,6 @@ document.addEventListener("DOMContentLoaded", () => {
     for (let cell of dependencyGraph[targetCell]) {
       //Main DFS traversal
       if (detectCycleDFS(startCell, cell, visited)) {
-        console.log("One step true");
         return true;
       }
     }
@@ -254,7 +264,6 @@ document.addEventListener("DOMContentLoaded", () => {
     let range = match[1];
     let cells = getCellsInRange(range);
 
-    console.log(cells);
     if (!cells) {
       return;
     }
@@ -262,7 +271,6 @@ document.addEventListener("DOMContentLoaded", () => {
     sum = 0;
     cells.forEach((cellID) => {
       let cellVal = cellData[cellID].element.textContent;
-      console.log(cellVal);
 
       let num = parseFloat(cellVal);
       if (!isNaN(num)) {
@@ -275,7 +283,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function getCellsInRange(range) {
     let match = range.match(/^([A-Z]+)(\d+):([A-Z]+)(\d+)$/);
-    console.log(match);
 
     if (!match) {
       return;
@@ -289,14 +296,10 @@ document.addEventListener("DOMContentLoaded", () => {
     endCol = getColumnIndex(endCol);
 
     let selectedCells = [];
-    console.log("End row is: " + endRow);
 
     for (let row = startRow; row <= endRow; row++) {
-      console.log("Checking row: " + row);
-
       for (let col = startCol; col <= endCol; col++) {
         let cellID = `${getColumnHeader(col)}${row}`;
-        console.log(cellID);
 
         selectedCells.push(cellID);
       }
@@ -306,7 +309,6 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function isValidSumFormula(formula) {
-    console.log("Testing sum: " + formula);
     if (formula.startsWith("=")) {
       formula = formula.substring(1);
     }
@@ -314,7 +316,6 @@ document.addEventListener("DOMContentLoaded", () => {
       .trim()
       .toUpperCase()
       .match(/^SUM\(([A-Z]+\d+):([A-Z]+\d+)\)$/);
-    console.log(match)
     if (!match) return false;
 
     let [, startCell, endCell] = match;
