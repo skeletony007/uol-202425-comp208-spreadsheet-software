@@ -29,7 +29,8 @@ table {
     width: 100%;
 }
 
-th, td {
+th,
+td {
     border: 1px solid #ccc;
     padding: 8px;
     min-width: 80px;
@@ -43,3 +44,4 @@ th {
 td:focus {
     outline: 2px solid blue;
 }
+
