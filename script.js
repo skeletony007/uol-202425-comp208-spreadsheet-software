@@ -194,7 +194,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (dependencyGraph[cellID]) {
       dependencyGraph[cellID].forEach((dependentCell) => {
         if (cellData[cellID].element.textContent == "Error") {
-          //Propogate error text
+          //Propagate error text
           console.log("Setting cell " + dependentCell + " to error");
           cellData[dependentCell].element.textContent = "Error"; //Needs fixing, not catching middle of cycle chain?
           return;
@@ -267,5 +267,9 @@ function applyStyling(cellID) {
     cell.element.style.fontStyle = cell.isItalic ? "italic" : "normal";
   }
 }
+
+//TODO Add Rows Cols functions
+//Cell Select
+//Cell Resize
 
 ///#endregion
