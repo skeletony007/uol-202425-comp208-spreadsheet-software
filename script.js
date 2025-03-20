@@ -34,6 +34,7 @@ document.addEventListener("DOMContentLoaded", () => {
       //Hidden cell data
       //let cellID = `${String.fromCharCode(65 + col)}${row}`; //A0, B0, C1, etc...
       let cellID = `${getColumnHeader(col + 1)}${row}`;
+      cell.id = cellID;
       //cell.dataset.cell = cellID
       cellData[cellID] = {
         element: cell,
@@ -107,6 +108,29 @@ document.addEventListener("DOMContentLoaded", () => {
     tableBody.appendChild(tr);
   }
 
+  // const table = document.getElementById("table")
+  // var height = table.offsetHeight;
+  // var div = createDiv(height);
+  // for(var i = 0; i < table.cols; i++) {
+  //   table.rows[1].cells[i].appendChild(div);
+  //   div.addEventListener('mouseover', function(e) {
+  //     e.target.style.borderRight = '2px solid #0000ff';
+  //   });
+  // }
+  //
+  //
+  // function createDiv(height) {
+  //   var div = document.createElement('div');
+  //   div.style.top = '0';
+  //   div.style.right = '0';
+  //   div.style.width = '5px';
+  //   div.style.position = 'absolute';
+  //   div.style.cursor = 'col-resize';
+  //   div.style.userSelect = 'none';
+  //   div.style.height = 100 + 'px';
+  //   div.style.borderRight = 'red';
+  //   return div;
+  // }
   function handleCellInput(event, cellID) {
     const cell = event.target;
     const value = cell.textContent;
@@ -362,6 +386,34 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     return index;
   }
+
+  //TODO Basic implementation of multi cell selection by click dragging. Needs refining, for example, as of right
+  //now this registers a single click as a selection (Clicking A1 generates A1:A1) which isn't intended.
+
+  const spreadsheet = document.getElementById("table");
+  var selectX = 0;
+  var selectY = 0;
+  var selectEndX = 0;
+  var selectEndY = 0;
+  var mousedown = false;
+
+  spreadsheet.addEventListener("mousedown", (event) => {
+    selectX = event.clientX;
+    selectY = event.clientY;
+    mousedown = true;
+  });
+
+  spreadsheet.addEventListener("mouseup", (event) => {
+    selectEndX = event.clientX;
+    selectEndY = event.clientY;
+    console.log(selectX, " " ,selectY, "\n",selectEndX, " ",selectEndY);
+    var cell = document.elementFromPoint(selectX, selectY);
+    var endcell = document.elementFromPoint(selectEndX, selectEndY);
+    console.log(cell.id, ":", endcell.id);
+  });
+
+
+
 });
 
 //#region Text stuff
@@ -379,6 +431,26 @@ function toggleItalic() {
     let cellInfo = cellData[activeCell];
     cellInfo.isItalic = !cellInfo.isItalic;
     applyStyling(activeCell);
+  }
+}
+//Displays floating color select menu.
+function toggleColorMenu(){
+  var div = document.getElementById("colorMenu")
+  var flag = div.getAttribute("data-toggled");
+  if (flag == "false"){
+    div.style.display = "block";
+    div.setAttribute("data-toggled", "true");
+  }
+  if (flag == "true"){
+    div.style.display = "none";
+    div.setAttribute("data-toggled", "false");
+  }
+}
+//TODO change apply styling to work with this
+function changeColor(color){
+  if (activeCell && !isEditingFormula) {
+    let cell = cellData[activeCell];
+    cell.element.style.color = color;
   }
 }
 

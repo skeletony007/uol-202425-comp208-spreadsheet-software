@@ -11,12 +11,19 @@
         <div id="toolbar">
             <button onclick="toggleBold()">B</button>
             <button onclick="toggleItalic()">I</button>
-            <!-- <button onclick="changeColor()">🎨</button> -->
+            <button onclick="toggleColorMenu()">🎨</button>
+            <div class="colorMenu" id="colorMenu" data-toggled="false">
+                <button onclick="changeColor('black')" style="background-color: black"></button>
+                <button onclick="changeColor('red')" style="background-color: red"></button>
+                <button onclick="changeColor('blue')" style="background-color: blue"></button>
+                <button onclick="changeColor('green')" style="background-color: green"></button>
+            </div>
             <input type="text" id="formula-bar" placeholder="Enter a formula or select a cell" />
+
         </div>
 
         <div id="spreadsheet-container">
-            <table>
+            <table id="table">
                 <thead>
                     <tr id="column-headers"></tr>
                 </thead>
