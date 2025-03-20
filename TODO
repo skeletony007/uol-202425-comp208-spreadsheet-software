@@ -1,5 +1,5 @@
 1. Copy pasta Lewis's code to my get.*Element() methods
-2. Replace formulaEngine with static evaluate() in formula data type and new
+2. Replace formulaEngine with formula.evaluate() in formula data type and new
    Spreadsheets data structure for callback-based communication
    (spreadsheets.getSpreadsheetByName(), spreadsheet.getCellByLabel(), etc.)
 3. Use dependency graph to stop recursion limit reached and re-render formula
