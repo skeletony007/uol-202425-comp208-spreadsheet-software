@@ -280,6 +280,8 @@ class Spreadsheet {
     const htmlInputElement = document.createElement("input");
 
     htmlInputElement.type = "text"; // not the data type from this code! (all cell input looks like text)
+    htmlInputElement.value = "";
+    htmlInputElement.placeholder = "Select a cell to enter a formula";
 
     htmlInputElement.addEventListener("blur", () => {});
     htmlInputElement.addEventListener("keydown", (e) => {

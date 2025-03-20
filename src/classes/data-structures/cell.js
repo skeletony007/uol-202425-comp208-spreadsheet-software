@@ -287,7 +287,7 @@ class Cell {
 
     htmlInputElement.type = "text"; // not the data type from this code! (all cell input looks like text)
     htmlInputElement.value = this.getData().getValue();
-    htmlInputElement.placeholder = "Enter a formula or select a cell";
+    htmlInputElement.placeholder = "Enter a formula";
 
     htmlInputElement.addEventListener("blur", () => this.#inputValue(htmlInputElement.value));
     htmlInputElement.addEventListener("keydown", (e) => {
