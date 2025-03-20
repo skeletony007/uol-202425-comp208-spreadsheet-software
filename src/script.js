@@ -3,7 +3,38 @@ let isEditingFormula = false;
 let cellData = {};
 let dependencyGraph = {};
 
+//#region initialise spreadsheets and formulaEngine
+
+const spreadsheet = new Spreadsheet(
+  "Sheet1",
+  Array(1000)
+    .fill()
+    .map(() => Array(27).fill("")),
+);
+const formulaEngine = new FormulaEngine([spreadsheet]);
+
+//#endregion
+
+//#region toolbar
+
+function toggleBold() {
+  // TODO: Bold should toggle all cells in the same direction Bold <-> not Bold
+  const selectedCells = spreadsheet.getSelectedCells();
+  selectedCells.forEach((cell) => cell.setIsBold(!cell.getIsBold()));
+}
+
+function toggleItalic() {
+  // TODO: Italic button should toggle all cells in the same direction Italic <-> not Italic
+  const selectedCells = spreadsheet.getSelectedCells();
+  selectedCells.forEach((cell) => cell.setIsItalic(!cell.getIsItalic()));
+}
+
+//#endregion
+
 document.addEventListener("DOMContentLoaded", () => {
+  document.getElementById("spreadsheet-container").appendChild(spreadsheet.getHTMLTableElement());
+  document.getElementById("formula-bar-tmp").appendChild(spreadsheet.getFormulaBarHTMLInputElement());
+
   const rows = 10;
   const cols = 30; //Will need to implement logic for AA to increase
 
@@ -366,28 +397,28 @@ document.addEventListener("DOMContentLoaded", () => {
 
 //#region Text stuff
 
-function toggleBold() {
-  if (activeCell && !isEditingFormula) {
-    cell = cellData[activeCell];
-    cell.isBold = !cell.isBold;
-    applyStyling(activeCell);
-  }
-}
-
-function toggleItalic() {
-  if (activeCell && !isEditingFormula) {
-    let cellInfo = cellData[activeCell];
-    cellInfo.isItalic = !cellInfo.isItalic;
-    applyStyling(activeCell);
-  }
-}
-
-function applyStyling(cellID) {
-  let cell = cellData[cellID];
-
-  if (!isEditingFormula) {
-    cell.element.style.fontWeight = cell.isBold ? "bold" : "normal";
-    cell.element.style.fontStyle = cell.isItalic ? "italic" : "normal";
-  }
-}
+//function toggleBold() {
+//  if (activeCell && !isEditingFormula) {
+//    cell = cellData[activeCell];
+//    cell.isBold = !cell.isBold;
+//    applyStyling(activeCell);
+//  }
+//}
+//
+//function toggleItalic() {
+//  if (activeCell && !isEditingFormula) {
+//    let cellInfo = cellData[activeCell];
+//    cellInfo.isItalic = !cellInfo.isItalic;
+//    applyStyling(activeCell);
+//  }
+//}
+//
+//function applyStyling(cellID) {
+//  let cell = cellData[cellID];
+//
+//  if (!isEditingFormula) {
+//    cell.element.style.fontWeight = cell.isBold ? "bold" : "normal";
+//    cell.element.style.fontStyle = cell.isItalic ? "italic" : "normal";
+//  }
+//}
 ///#endregion
