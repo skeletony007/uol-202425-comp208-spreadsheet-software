@@ -41,6 +41,7 @@ document.addEventListener("DOMContentLoaded", () => {
         formula: null,
         isBold: false,
         isItalic: false,
+        color: "black",
       };
       //dependencyGraph[cellID] = new Set();
 
@@ -58,6 +59,7 @@ document.addEventListener("DOMContentLoaded", () => {
         handleCellDoubleClick(cellID);
         cell.style.fontWeight = "normal";
         cell.style.fontStyle = "normal";
+        cell.style.color = "black";
       });
 
       //On unfocus, reapply styling, recompute formula, and update necessary cells
@@ -464,6 +466,7 @@ function toggleItalic() {
     applyStyling(activeCell);
   }
 }
+
 //Displays floating color select menu.
 function toggleColorMenu(){
   var div = document.getElementById("colorMenu")
@@ -477,20 +480,21 @@ function toggleColorMenu(){
     div.setAttribute("data-toggled", "false");
   }
 }
-//TODO change apply styling to work with this
+
 function changeColor(color){
   if (activeCell && !isEditingFormula) {
-    let cell = cellData[activeCell];
-    cell.element.style.color = color;
+    let cellInfo = cellData[activeCell];
+    cellInfo.color = color;
+    applyStyling(activeCell);
   }
 }
 
 function applyStyling(cellID) {
   let cell = cellData[cellID];
-
   if (!isEditingFormula) {
     cell.element.style.fontWeight = cell.isBold ? "bold" : "normal";
     cell.element.style.fontStyle = cell.isItalic ? "italic" : "normal";
+    cell.element.style.color = cell.color
   }
 }
 
