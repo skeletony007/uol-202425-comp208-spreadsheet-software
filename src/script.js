@@ -36,7 +36,7 @@ function toggleItalic() {
 
 document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("spreadsheet-container").appendChild(spreadsheet.getHTMLTableElement());
-  document.getElementById("formula-bar-tmp").appendChild(spreadsheet.getFormulaBarHTMLInputElement());
+  document.getElementById("formula-bar").replaceWith(spreadsheet.getFormulaBarHTMLInputElement());
 
   const rows = 10;
   const cols = 30; //Will need to implement logic for AA to increase
