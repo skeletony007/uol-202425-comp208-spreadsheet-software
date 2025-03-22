@@ -457,7 +457,7 @@ document.addEventListener("DOMContentLoaded", () => {
       for(let i = 0; i < split.length; i++) {
         for (let j = 0; j < split[0].length; j++) {
           //TODO - Doesnt work past Z
-          let id = String.fromCharCode(65 + i) + (j +1);
+          let id = String.fromCharCode(65 + j) + (i +1);
           console.log(id);
           let cell = document.getElementById(id);
           cell.innerText = split[i][j];
