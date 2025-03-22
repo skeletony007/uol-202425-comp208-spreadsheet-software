@@ -9,9 +9,12 @@ class FormulaType extends DataType {
 
   /**
    * @param {FormulaType} formulaType FormulaType instance
+   * @param {Set} visited All visited DataType instances during this evaluation (for DFS)
    * @returns {String} Formula result
    */
-  static evaluate(formulaType) {
+  static evaluate(formulaType, visited = new Set()) {
+    if (visited.has(formulaType)) throw new Error(`DFS cycle found on ${this.getName()} ${formulaType.getValue()}`);
+
     const formulaTypeValue = formulaType.getValue();
 
     const match = formulaTypeValue.match(/^=([A-Z]+)(\d+)$/); // Formula is a single-cell reference (e.g. "E4")
@@ -24,7 +27,7 @@ class FormulaType extends DataType {
         .getData();
       switch (true) {
         case cellData instanceof FormulaType:
-          return this.evaluate(cellData);
+          return this.evaluate(cellData, visited.add(formulaType));
 
         default:
           return cellData.getValue();

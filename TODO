@@ -1,7 +1,5 @@
 - Check error messages, jsdoc, and this.constructor style references
 - Copy pasta Lewis's code to my get.*Element() methods
-- Use dependency graph to stop recursion limit reached and re-render formula
+- Use dependency graph optimisations (can we cache it?) to re-render formula
   cells dynamically when referenced cells change
-- Fix undefined workbook formula loading (load all formula after other data,
-  after the workbook is created)
 - Fix issues with date data type parse() method
