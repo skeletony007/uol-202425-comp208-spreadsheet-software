@@ -32,7 +32,6 @@ class Spreadsheet {
         array.map((row) => {
           const value = i < row.length ? row[i] : "";
           return new Cell(
-            this,
             Cell.getAvailableTypes()
               .filter((dataType) => dataType.test(value))
               .sort((a, b) => b.getRank() - a.getRank())[0]
@@ -138,9 +137,11 @@ class Spreadsheet {
   }
 
   /**
-   * @returns {Workbook|null}
+   * @returns {Workbook}
    */
   getWorkbook() {
+    if (!this.#workbook) throw new Error(`${this.constructor.name} does not belong to a ${Workbook.name}`);
+    
     return this.#workbook;
   }
 
@@ -173,7 +174,11 @@ class Spreadsheet {
    * @param {Column[]} columns
    */
   #setColumns(columns) {
-    this.#columns = columns;
+    this.#columns = columns.map((column) => column.setSpreadsheet(this));
+    // TESTING:
+    //this.#columns = columns.map((column) =>
+    //  column.setCells(column.getCells().map((cell) => cell.setData(cell.getData().setSpreadsheet(this)))),
+    //);
 
     return this;
   }
@@ -188,12 +193,6 @@ class Spreadsheet {
     if (!(workbook instanceof Workbook)) throw new Error(`Invalid ${Workbook.name}`);
 
     this.#workbook = workbook;
-
-    this.#setColumns(
-      this.#getColumns().map((column) =>
-        column.setCells(column.getCells().map((cell) => cell.setData(cell.getData().setWorkbook(workbook)))),
-      ),
-    );
 
     return this;
   }

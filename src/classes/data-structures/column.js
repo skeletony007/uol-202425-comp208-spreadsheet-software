@@ -7,6 +7,7 @@ class Column {
   #bestFitType;
 
   #cells = [];
+  #spreadsheet;
 
   /**
    * @param {Cell[]} cells
@@ -26,6 +27,15 @@ class Column {
    */
   getCells() {
     return this.#cells;
+  }
+
+  /**
+   * @returns {Spreadsheet}
+   */
+  getSpreadsheet() {
+    if (!this.#spreadsheet) throw new Error(`${this.constructor.name} does not belong to a ${Spreadsheet.name}`);
+
+    return this.#spreadsheet;
   }
 
   /**
@@ -64,7 +74,21 @@ class Column {
    * @param {Cell[]} cells
    */
   setCells(cells) {
-    this.#cells = cells;
+    this.#cells = cells.map((cell) => cell.setColumn(this));
+
+    return this;
+  }
+
+  /**
+   * @param {Spreadsheet} spreadsheet The Spreadsheet instance encapsulating this Column
+   * @returns {Column} This Column instance
+   */
+  setSpreadsheet(spreadsheet) {
+    if (this.#spreadsheet)
+      throw new Error(`${this.constructor.name} instances can only be assigned a ${Spreadsheet.name} once`);
+    if (!(spreadsheet instanceof Spreadsheet)) throw new Error(`Invalid ${Spreadsheet.name}`);
+
+    this.#spreadsheet = spreadsheet;
 
     return this;
   }

@@ -22,8 +22,8 @@ class Cell {
   // an error I don't want to write twice
   static invalidDataTypeError = new Error("Cell content must be an instance of a valid data type");
 
-  #spreadsheet;
   #data;
+  #column;
   #htmlTableCellElement;
   #htmlInputElement;
   #formulaBarHTMLInputElement;
@@ -32,15 +32,14 @@ class Cell {
   #isItalic = false;
 
   /**
-   * @param {Spreadsheet} spreadsheet The Spreadsheet instance encapsulating this Cell
    * @param {DataType} data
    */
-  constructor(spreadsheet, data = new NullType()) {
+  constructor(data = new NullType()) {
     if (!Cell.getAvailableTypes().some((dataType) => data instanceof dataType)) {
+      console.log("test");
       throw Cell.invalidDataTypeError;
     }
 
-    this.#setSpreadsheet(spreadsheet);
     this.setData(data);
   }
 
@@ -76,10 +75,12 @@ class Cell {
   }
 
   /**
-   * @returns {Spreadsheet} The Spreadsheet instance encapsulating this Cell
+   * @returns {Column}
    */
-  getSpreadsheet() {
-    return this.#spreadsheet;
+  getColumn() {
+    if (!this.#column) throw new Error(`${this.constructor.name} does not belong to a ${Column.name}`);
+
+    return this.#column;
   }
 
   /** @returns {boolean} */
@@ -92,35 +93,30 @@ class Cell {
     return this.#isItalic;
   }
 
+  /**
+   * @param {DataType} data
+   * @returns {Cell} This Cell instance
+   */
   setData(data) {
     if (!Cell.getAvailableTypes().some((dataType) => data instanceof dataType)) {
       throw Cell.invalidDataTypeError;
     }
 
-    const workbook = this.getSpreadsheet().getWorkbook();
-    if (data.getWorkbook() !== workbook) {
-      try {
-        data.setWorkbook(workbook);
-      } catch (error) {
-        throw new Error(`Error setting workbook. Maybe data already belongs to a ${Workbook.name}`);
-      }
-    }
-
-    this.#data = data;
+    this.#data = data.setCell(this);
 
     return this;
   }
 
   /**
-   * @param {Spreadsheet} spreadsheet The spreadsheet encapsulating this Cell instance
+   * @param {Column} column The Column instance encapsulating this Cell
    * @returns {Cell} This Cell instance
    */
-  #setSpreadsheet(spreadsheet) {
-    if (!(spreadsheet instanceof Spreadsheet)) {
-      throw new Error("Bad argument.");
-    }
+  setColumn(column) {
+    if (this.#column)
+      throw new Error(`${this.constructor.name} instances can only be assigned a ${Column.name} once`);
+    if (!(column instanceof Column)) throw new Error(`Invalid ${Column.name}`);
 
-    this.#spreadsheet = spreadsheet;
+    this.#column = column;
 
     return this;
   }
@@ -200,12 +196,12 @@ class Cell {
     Object.assign(htmlTableCellElement, Cell.style.htmlTableCellElement);
 
     htmlTableCellElement.addEventListener("click", () => {
-      this.getSpreadsheet().setSelectedCells([this]);
-      this.getSpreadsheet().setFormulaBarHTMLInputElement(this.#getFormulaBarHTMLInputElement());
+      this.getColumn().getSpreadsheet().setSelectedCells([this]);
+      this.getColumn().getSpreadsheet().setFormulaBarHTMLInputElement(this.#getFormulaBarHTMLInputElement());
     });
     htmlTableCellElement.addEventListener("dblclick", () => {
-      this.getSpreadsheet().setSelectedCells([this]);
-      this.getSpreadsheet().setFormulaBarHTMLInputElement(this.#getFormulaBarHTMLInputElement());
+      this.getColumn().getSpreadsheet().setSelectedCells([this]);
+      this.getColumn().getSpreadsheet().setFormulaBarHTMLInputElement(this.#getFormulaBarHTMLInputElement());
       this.#renderAsInput();
     });
     this.#setHTMLTableCellElement(htmlTableCellElement);

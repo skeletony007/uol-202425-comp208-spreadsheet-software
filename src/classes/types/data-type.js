@@ -14,7 +14,7 @@ class DataType {
   static rank = 0; // the lowest rank is the default.
 
   #value;
-  #workbook;
+  #cell;
 
   constructor(value) {
     if (this === DataType) throw new Error(`Cannot construct ${this.name} instances directly`);
@@ -30,10 +30,26 @@ class DataType {
   }
 
   /**
-   * @returns {Workbook} The Workbook instance encapsulating this DataType
+   * @returns {Cell}
    */
-  getWorkbook() {
-    return this.#workbook;
+  getCell() {
+    if (!this.#cell) throw new Error(`${this.constructor.name} does not belong to a ${Cell.name}`);
+
+    return this.#cell;
+  }
+
+  /**
+   * @param {Cell} cell The Cell instance encapsulating this DataType
+   * @returns {DataType} This DataType instance
+   */
+  setCell(cell) {
+    if (this.#cell)
+      throw new Error(`${this.constructor.name} instances can only be assigned a ${Cell.name} once`);
+    if (!(cell instanceof Cell)) throw new Error(`Invalid ${Cell.name}`);
+
+    this.#cell = cell;
+
+    return this;
   }
 
   setValue(value) {
@@ -41,20 +57,6 @@ class DataType {
       throw new Error(`Invalid value for data type ${this.constructor.getName()}: ${value}`);
 
     this.#value = value;
-
-    return this;
-  }
-
-  /**
-   * @param {Workbook} workbook The Workbook instance encapsulating this DataType
-   * @returns {DataType} This data type instance
-   */
-  setWorkbook(workbook) {
-    if (this.#workbook)
-      throw new Error(`${this.constructor.name} instances can only be assigned a ${Workbook.name} once`);
-    if (!(workbook instanceof Workbook)) throw new Error(`Invalid ${Workbook.name}`);
-
-    this.#workbook = workbook;
 
     return this;
   }
