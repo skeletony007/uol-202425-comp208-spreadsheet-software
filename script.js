@@ -387,29 +387,60 @@ document.addEventListener("DOMContentLoaded", () => {
     return index;
   }
 
-  //TODO Basic implementation of multi cell selection by click dragging. Needs refining, for example, as of right
-  //now this registers a single click as a selection (Clicking A1 generates A1:A1) which isn't intended.
-
+  //Variables for drag select
   const spreadsheet = document.getElementById("table");
   var selectX = 0;
   var selectY = 0;
   var selectEndX = 0;
   var selectEndY = 0;
-  var mousedown = false;
 
+  //Drag select listeners
   spreadsheet.addEventListener("mousedown", (event) => {
     selectX = event.clientX;
     selectY = event.clientY;
-    mousedown = true;
   });
 
   spreadsheet.addEventListener("mouseup", (event) => {
     selectEndX = event.clientX;
     selectEndY = event.clientY;
-    console.log(selectX, " " ,selectY, "\n",selectEndX, " ",selectEndY);
     var cell = document.elementFromPoint(selectX, selectY);
     var endcell = document.elementFromPoint(selectEndX, selectEndY);
-    console.log(cell.id, ":", endcell.id);
+
+    //console.log(cell.id, " X: ",selectX, " Y:" ,selectY, "\n",endcell.id, " X: ",selectEndX, " Y: ",selectEndY);
+    //No matter the direction of selection, the first cell is the top left and last cell is bottom right.
+    //Console log is for debug. For some reason Y increases down the page, not sure if it is an error in my
+    //implementation or not but it works for now.
+
+    //Click just one cell (Not necessary just here for debug purposes)
+    if (selectX === selectEndX && selectY === selectEndY) {
+       console.log(cell.id);
+    }
+    // Selection to left of original click
+    else if (selectX > selectEndX){
+      // Left and Up
+      if (selectY > selectEndY) {
+        console.log(endcell.id, ":", cell.id);
+      }
+      //Left and Down
+      if (selectY < selectEndY) {
+        endcell = document.elementFromPoint(selectX, selectEndY);
+        cell = document.elementFromPoint(selectEndX, selectY);
+        console.log(cell.id, ":", endcell.id);
+      }
+    }
+    //Selection to right of original click
+    else if (selectX < selectEndX) {
+      //Right and Down (default)
+      if(selectY < selectEndY) {
+        console.log(cell.id, ":", endcell.id);
+      }
+      //Right and up
+      if (selectY > selectEndY) {
+        cell = document.elementFromPoint(selectX, selectEndY);
+        endcell = document.elementFromPoint(selectEndX, selectY);
+        console.log(cell.id, ":", endcell.id);
+      }
+    }
   });
 
 
