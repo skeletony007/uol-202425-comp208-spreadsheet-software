@@ -4,12 +4,14 @@ let cellData = {};
 let dependencyGraph = {};
 
 document.addEventListener("DOMContentLoaded", () => {
-  const rows = 10;
+  const rows = 20;
   const cols = 30; //Will need to implement logic for AA to increase
 
   const columnHeaders = document.getElementById("column-headers");
   const tableBody = document.getElementById("spreadsheet-body");
   const formulaBar = document.getElementById("formula-bar");
+  const CSV = document.getElementById("csv");
+  const exportButton = document.getElementById("export");
 
   //Column Headers
   for (let col = 0; col < cols; col++) {
@@ -445,6 +447,30 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
+  CSV.addEventListener("change", (event) => {
+    const file = event.target.files[0];
+    const fileReader = new FileReader();
+    fileReader.onload = (e) => {
+      const fileContent = e.target.result;
+      const split = fileContent.split('\n').map(row => row.split(','));
+      console.log(split);
+      for(let i = 0; i < split.length; i++) {
+        for (let j = 0; j < split[0].length; j++) {
+          //TODO - Doesnt work past Z
+          let id = String.fromCharCode(65 + i) + (j +1);
+          console.log(id);
+          let cell = document.getElementById(id);
+          cell.innerText = split[i][j];
+
+        }
+      }
+    }
+    fileReader.readAsText(file);
+
+  });
+
+  //TODO - EXPORT
+
 
 
 });
@@ -499,7 +525,7 @@ function applyStyling(cellID) {
 }
 
 //TODO Add Rows Cols functions
-//Cell Select
+//arrow key movment
 //Cell Resize
 
 ///#endregion
