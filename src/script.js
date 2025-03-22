@@ -5,13 +5,16 @@ let dependencyGraph = {};
 
 //#region initialise spreadsheets and formulaEngine
 
+// Create a new spreadsheet with a 27 by 1000 array of ""
 const spreadsheet = new Spreadsheet(
   "Sheet1",
   Array(1000)
     .fill()
     .map(() => Array(27).fill("")),
 );
-const formulaEngine = new FormulaEngine([spreadsheet]);
+
+// Coordinate the spreadsheets using a Workbook
+new Workbook([spreadsheet]);
 
 //#endregion
 

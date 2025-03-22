@@ -1,6 +1,7 @@
-1. Copy pasta Lewis's code to my get.*Element() methods
-2. Replace formulaEngine with formula.evaluate() in formula data type and new
-   Spreadsheets data structure for callback-based communication
-   (spreadsheets.getSpreadsheetByName(), spreadsheet.getCellByLabel(), etc.)
-3. Use dependency graph to stop recursion limit reached and re-render formula
-   cells dynamically when referenced cells change
+- Check error messages, jsdoc, and this.constructor style references
+- Copy pasta Lewis's code to my get.*Element() methods
+- Use dependency graph to stop recursion limit reached and re-render formula
+  cells dynamically when referenced cells change
+- Fix undefined workbook formula loading (load all formula after other data,
+  after the workbook is created)
+- Fix issues with date data type parse() method

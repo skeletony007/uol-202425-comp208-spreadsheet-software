@@ -1,7 +1,8 @@
 class Spreadsheet {
   #name;
   #columns;
-  selectedCells = [];
+  #workbook;
+  #selectedCells = [];
   #htmlTableElement;
   #formulaBarHTMLInputElement;
 
@@ -31,11 +32,11 @@ class Spreadsheet {
         array.map((row) => {
           const value = i < row.length ? row[i] : "";
           return new Cell(
+            this,
             Cell.getAvailableTypes()
               .filter((dataType) => dataType.test(value))
               .sort((a, b) => b.getRank() - a.getRank())[0]
               .parse(value),
-            this,
           );
         }),
       );
@@ -136,6 +137,13 @@ class Spreadsheet {
     return this.#columns;
   }
 
+  /**
+   * @returns {Workbook|null}
+   */
+  getWorkbook() {
+    return this.#workbook;
+  }
+
   getCellByLabel(label) {
     const match = label.match(/^([A-Z]+)(\d+)$/);
 
@@ -158,7 +166,7 @@ class Spreadsheet {
    * @returns {Cell[]} All selected cells
    */
   getSelectedCells() {
-    return this.selectedCells;
+    return this.#selectedCells;
   }
 
   /**
@@ -166,6 +174,26 @@ class Spreadsheet {
    */
   #setColumns(columns) {
     this.#columns = columns;
+
+    return this;
+  }
+
+  /**
+   * @param {Workbook} workbook The Workbook instance encapsulating this Spreadsheet
+   * @returns {Spreadsheet} This Spreadsheet instance
+   */
+  setWorkbook(workbook) {
+    if (this.#workbook)
+      throw new Error(`${this.constructor.name} instances can only be assigned a ${Workbook.name} once`);
+    if (!(workbook instanceof Workbook)) throw new Error(`Invalid ${Workbook.name}`);
+
+    this.#workbook = workbook;
+
+    this.#setColumns(
+      this.#getColumns().map((column) =>
+        column.setCells(column.getCells().map((cell) => cell.setData(cell.getData().setWorkbook(workbook)))),
+      ),
+    );
 
     return this;
   }
@@ -187,7 +215,7 @@ class Spreadsheet {
       }
     });
 
-    this.selectedCells = cells;
+    this.#selectedCells = cells;
 
     return this;
   }

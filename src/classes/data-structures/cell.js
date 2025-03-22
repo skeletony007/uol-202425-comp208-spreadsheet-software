@@ -18,11 +18,12 @@ class Cell {
       fontStyle: "normal",
     },
   };
+
   // an error I don't want to write twice
   static invalidDataTypeError = new Error("Cell content must be an instance of a valid data type");
 
-  #data;
   #spreadsheet;
+  #data;
   #htmlTableCellElement;
   #htmlInputElement;
   #formulaBarHTMLInputElement;
@@ -31,15 +32,15 @@ class Cell {
   #isItalic = false;
 
   /**
+   * @param {Spreadsheet} spreadsheet The Spreadsheet instance encapsulating this Cell
    * @param {DataType} data
-   * @param {Spreadsheet|null} spreadsheet The spreadsheet encapsulating this cell
    */
-  constructor(data = new NullType(), spreadsheet = null) {
+  constructor(spreadsheet, data = new NullType()) {
     if (!Cell.getAvailableTypes().some((dataType) => data instanceof dataType)) {
       throw Cell.invalidDataTypeError;
     }
 
-    this.#spreadsheet = spreadsheet;
+    this.#setSpreadsheet(spreadsheet);
     this.setData(data);
   }
 
@@ -58,7 +59,7 @@ class Cell {
 
       case data instanceof FormulaType:
         // data type formula is compatible with data types types from the result in sorting/comparison
-        const dataFormulaResult = formulaEngine.evaluate(data);
+        const dataFormulaResult = FormulaType.evaluate(data);
         return availableTypes.filter((dataType) => dataType.test(dataFormulaResult));
 
       default:
@@ -67,8 +68,18 @@ class Cell {
     }
   }
 
+  /**
+   * @returns {DataType}
+   */
   getData() {
     return this.#data;
+  }
+
+  /**
+   * @returns {Spreadsheet} The Spreadsheet instance encapsulating this Cell
+   */
+  getSpreadsheet() {
+    return this.#spreadsheet;
   }
 
   /** @returns {boolean} */
@@ -86,7 +97,30 @@ class Cell {
       throw Cell.invalidDataTypeError;
     }
 
+    const workbook = this.getSpreadsheet().getWorkbook();
+    if (data.getWorkbook() !== workbook) {
+      try {
+        data.setWorkbook(workbook);
+      } catch (error) {
+        throw new Error(`Error setting workbook. Maybe data already belongs to a ${Workbook.name}`);
+      }
+    }
+
     this.#data = data;
+
+    return this;
+  }
+
+  /**
+   * @param {Spreadsheet} spreadsheet The spreadsheet encapsulating this Cell instance
+   * @returns {Cell} This Cell instance
+   */
+  #setSpreadsheet(spreadsheet) {
+    if (!(spreadsheet instanceof Spreadsheet)) {
+      throw new Error("Bad argument.");
+    }
+
+    this.#spreadsheet = spreadsheet;
 
     return this;
   }
@@ -166,12 +200,12 @@ class Cell {
     Object.assign(htmlTableCellElement, Cell.style.htmlTableCellElement);
 
     htmlTableCellElement.addEventListener("click", () => {
-      if (this.#spreadsheet) this.#spreadsheet.setSelectedCells([this]);
-      this.#spreadsheet.setFormulaBarHTMLInputElement(this.#getFormulaBarHTMLInputElement());
+      this.getSpreadsheet().setSelectedCells([this]);
+      this.getSpreadsheet().setFormulaBarHTMLInputElement(this.#getFormulaBarHTMLInputElement());
     });
     htmlTableCellElement.addEventListener("dblclick", () => {
-      if (this.#spreadsheet) this.#spreadsheet.setSelectedCells([this]);
-      this.#spreadsheet.setFormulaBarHTMLInputElement(this.#getFormulaBarHTMLInputElement());
+      this.getSpreadsheet().setSelectedCells([this]);
+      this.getSpreadsheet().setFormulaBarHTMLInputElement(this.#getFormulaBarHTMLInputElement());
       this.#renderAsInput();
     });
     this.#setHTMLTableCellElement(htmlTableCellElement);
@@ -230,7 +264,7 @@ class Cell {
       Object.assign(htmlTableCellElement.style, Cell.style.htmlTableCellElementResetItalic);
     }
 
-    htmlTableCellElement.textContent = data instanceof FormulaType ? formulaEngine.evaluate(data) : data.getValue();
+    htmlTableCellElement.textContent = data instanceof FormulaType ? FormulaType.evaluate(data) : data.getValue();
 
     return this;
   }

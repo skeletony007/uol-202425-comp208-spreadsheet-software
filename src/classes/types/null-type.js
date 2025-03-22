@@ -1,5 +1,5 @@
 /**
- * 
+ *
  * @class
  * @classdesc Data type for empty cells ("")
  */
@@ -12,7 +12,7 @@ class NullType extends DataType {
     super(value);
   }
 
-  static parse(value) {
-    return new NullType(String(value));
+  static parse(_) {
+    return new NullType();
   }
 }
