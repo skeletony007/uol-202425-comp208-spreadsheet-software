@@ -175,10 +175,6 @@ class Spreadsheet {
    */
   #setColumns(columns) {
     this.#columns = columns.map((column) => column.setSpreadsheet(this));
-    // TESTING:
-    //this.#columns = columns.map((column) =>
-    //  column.setCells(column.getCells().map((cell) => cell.setData(cell.getData().setSpreadsheet(this)))),
-    //);
 
     return this;
   }
