@@ -447,9 +447,11 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
+  //Basic parsing of CSV file.
+  //TODO dynamically size sheet if CSV file is larger than default.
   CSV.addEventListener("change", (event) => {
     const file = event.target.files[0];
-    const fileReader = new FileReader();
+    let fileReader = new FileReader();
     fileReader.onload = (e) => {
       const fileContent = e.target.result;
       const split = fileContent.split('\n').map(row => row.split(','));
@@ -461,7 +463,7 @@ document.addEventListener("DOMContentLoaded", () => {
           console.log(id);
           let cell = document.getElementById(id);
           cell.innerText = split[i][j];
-
+          fileReader = null;
         }
       }
     }
@@ -469,11 +471,40 @@ document.addEventListener("DOMContentLoaded", () => {
 
   });
 
-  //TODO - EXPORT
+  //Export to CSV file, compatible with Google Sheets.
+  exportButton.addEventListener("click", (event) => {
+    let CSVstring = "";
+    for(let i = 0; i < rows; i++){
+      for(let j = 0; j < cols; j++){
+        let id = String.fromCharCode(65 + j) + (i +1);
+        let cell = document.getElementById(id);
+        if (!cell){
+          console.log(id);
+        }
+        else {
+          CSVstring += cell.textContent + ',';
+        }
+      }
+      CSVstring += '\n';
+    }
+    console.log(CSVstring);
 
+    const blob = new Blob([CSVstring],  { type: 'text/csv;charset=utf-8;' });
+    const url = window.URL.createObjectURL(blob);
+
+    const hyperlink = document.createElement('a');
+    hyperlink.href = url;
+    hyperlink.download = 'data.csv';
+    document.body.appendChild(hyperlink);
+    hyperlink.click();
+    document.body.removeChild(hyperlink);
+    URL.revokeObjectURL(url);
+
+  });
 
 
 });
+
 
 //#region Text stuff
 
@@ -497,11 +528,11 @@ function toggleItalic() {
 function toggleColorMenu(){
   var div = document.getElementById("colorMenu")
   var flag = div.getAttribute("data-toggled");
-  if (flag == "false"){
+  if (flag === "false"){
     div.style.display = "block";
     div.setAttribute("data-toggled", "true");
   }
-  if (flag == "true"){
+  if (flag === "true"){
     div.style.display = "none";
     div.setAttribute("data-toggled", "false");
   }
