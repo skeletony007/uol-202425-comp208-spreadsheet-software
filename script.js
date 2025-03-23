@@ -111,7 +111,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     tableBody.appendChild(tr);
   }
-
+  //Commented out code is code for resizing cells. Doesnt work yet so commented out so I can work on other things -will
   // const table = document.getElementById("table")
   // var height = table.offsetHeight;
   // var div = createDiv(height);
