@@ -15,9 +15,11 @@
             <!-- <button onclick="changeColor()">🎨</button> -->
             <input type="text" id="selection-bar" />
             <input type="file" id="csv">
+            <label for="csv" class="custom-import-button">Import Data</label>
+            <input type="file" id="csv" accept=".csv">
             <button id="export">Export Data</button>
-            <button onclick="toggleBold()">B</button>
-            <button onclick="toggleItalic()">I</button>
+            <button onclick="toggleBold()"><b>B</b></button>
+            <button onclick="toggleItalic()"><i>I</i></button>
             <button onclick="toggleColorMenu()">🎨</button>
             <div class="colorMenu" id="colorMenu" data-toggled="false">
                 <button onclick="changeColor('black')" style="background-color: black"></button>
