@@ -98,10 +98,7 @@ class Cell {
    * @returns {Cell} This Cell instance
    */
   setData(data) {
-    console.log("Called setdata");
     if (!Cell.getAvailableTypes().some((dataType) => data instanceof dataType)) {
-      console.log(data);
-      console.log("Error 1");
       throw Cell.invalidDataTypeError;
     }
 
@@ -109,11 +106,7 @@ class Cell {
       this.#data = data;
       return;
     }
-
-    // if (this.#data === data) {
-    //   return; // avoid unnecessary reprocessing
-    // }
-
+    
     const spreadsheet = this.getColumn().getSpreadsheet();
     spreadsheet.removeDependenciesFrom(this);
     this.#data = data;

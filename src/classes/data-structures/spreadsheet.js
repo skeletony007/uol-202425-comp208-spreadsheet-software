@@ -337,20 +337,16 @@ class Spreadsheet {
   //That is B1 relies upon A1,
   //updateDependentsOf(A1) should update all cells that rely on A1
   updateDependentsOf(sourceCell) {
-    console.log("Called update dependents on" + sourceCell.getData().getValue())
     const dependents = this.dependencyGraph.get(sourceCell) || new Set();
-    console.log(dependents)
     if (dependents.size == 0) {
-      console.log("No dependents")
       return;
     }
-    console.log("Are dependents")
     for (const dependent of dependents) {
       const data = dependent.getData();
-      if (data instanceof FormulaType) { //Things that are able to reference other cells can only be formulas, so should be true in all cases
-        console.log("calling set data from updateDependents")
+      if (data instanceof FormulaType) {
+        //Things that are able to reference other cells can only be formulas, so should be true in all cases
         dependent.recompute();
-        this.updateDependentsOf(dependent)
+        this.updateDependentsOf(dependent);
       }
     }
   }

@@ -38,19 +38,19 @@ class FormulaType extends DataType {
     const formulaTypeValue = formulaType.getValue();
     const cell = this.getCell();
     const spreadsheet = cell.getColumn().getSpreadsheet();
-    const refs = new Set();  
-  
+    const refs = new Set();
+
     const sumMatch = formulaTypeValue.match(/^SUM\(([^)]+)\)$/i);
     if (sumMatch) {
-      console.log("Sum not implemented yet")
+      console.log("Sum not implemented yet");
     }
-  
+
     const singleMatch = formulaTypeValue.match(/^=([A-Z]+)(\d+)$/);
     if (singleMatch) {
       const refCell = spreadsheet.getCellByLabel(`${singleMatch[1]}${singleMatch[2]}`);
       if (refCell) refs.add(refCell);
     }
-  
+
     return refs;
   }
 }
