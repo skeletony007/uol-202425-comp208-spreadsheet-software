@@ -106,7 +106,7 @@ class Cell {
       this.#data = data;
       return;
     }
-    
+
     const spreadsheet = this.getColumn().getSpreadsheet();
     spreadsheet.removeDependenciesFrom(this);
     this.#data = data;
@@ -118,7 +118,6 @@ class Cell {
         data.setCell(this);
       }
       const refs = data.getReferencedCells(data);
-      console.log(refs);
       for (const source of refs) {
         spreadsheet.addDependency(source, this);
       }
@@ -249,7 +248,6 @@ class Cell {
       throw new Error("Cell input did not match any available data type");
     }
 
-    console.log("Calling set data from inputValue");
     this.setData(matchingType.parse(value));
     this.#renderAsText();
     this.#renderFormulaBar();

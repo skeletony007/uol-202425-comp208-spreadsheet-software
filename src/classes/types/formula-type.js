@@ -29,10 +29,10 @@ class FormulaType extends DataType {
 
         if (refCellData instanceof FormulaType) {
           const value = FormulaType.evaluate(refCellData, visited.add(formulaType));
-          total += isNaN(value) ? 0 : parseFloat(value);
+          total += isNaN(value) ? 0 : Number(value);
         } else {
           const value = refCellData.getValue();
-          total += isNaN(value) ? 0 : parseFloat(value);
+          total += isNaN(value) ? 0 : Number(value);
         }
       }
       return total;
