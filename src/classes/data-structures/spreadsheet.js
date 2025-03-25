@@ -317,8 +317,13 @@ class Spreadsheet {
     return htmlInputElement;
   }
 
-  //Source cell is where the data comes from, dependent cell is a cell that relies on that data
-  //Eg if A1 is =B1, then B1 is the source cell, A1 is the dependent cell
+  /**
+   * Registers a dependency, where 'dependentCell' relies on the value of 'sourceCell'
+   * For example, if A1 is =B1, then B1 is the source and A1 is the dependent
+   * 
+   * @param {Cell} sourceCell 
+   * @param {Cell} dependentCell 
+   */
   addDependency(sourceCell, dependentCell) {
     if (!this.dependencyGraph.has(sourceCell)) {
       this.dependencyGraph.set(sourceCell, new Set());
@@ -326,16 +331,24 @@ class Spreadsheet {
     this.dependencyGraph.get(sourceCell).add(dependentCell);
   }
 
+  /**
+   * Removes all dependency references from a given cell
+   * 
+   * @param {Cell} dependentCell 
+   */
   removeDependenciesFrom(dependentCell) {
     for (const dependencies of this.dependencyGraph.values()) {
       dependencies.delete(dependentCell);
     }
   }
 
-  //If A1 is =SUM(...) then dependencies{A1} -> Set{...}
-  //If B1 is =A1, then dependencies{B1} = Set{A1}
-  //That is B1 relies upon A1,
-  //updateDependentsOf(A1) should update all cells that rely on A1
+  /**
+   * Recursively updates cells that depend on sourceCell
+   * For example, if B1 is =A1 and C1 is =B1, then changing A1 (The source cell) will recompute both B1 and C1
+   * 
+   * @param {Cell} sourceCell The changed cell, triggering updates in cells that depend upon it
+   * @returns 
+   */
   updateDependentsOf(sourceCell) {
     const dependents = this.dependencyGraph.get(sourceCell) || new Set();
     if (dependents.size == 0) {

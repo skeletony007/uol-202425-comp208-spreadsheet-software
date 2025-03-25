@@ -128,6 +128,10 @@ class Cell {
     return this;
   }
 
+  /**
+   * Triggers recomputation of the cell's value if it's based off a formula
+   * Used during dependency updates to prevent double setting of cell settings in setData
+   */
   recompute() {
     const spreadsheet = this.getColumn().getSpreadsheet();
     if (this.#data instanceof FormulaType) {

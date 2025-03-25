@@ -51,6 +51,10 @@ class FormulaType extends DataType {
     } else throw new Error(`Could not evaluate formula: ${formulaTypeValue}`);
   }
 
+  /**
+   * @param {FormulaType} formulaType FormulaType instance
+   * @returns {Set} Set of all labels referenced by formula
+   */
   getReferencedCells(formulaType) {
     const formulaTypeValue = formulaType.getValue();
     const cell = this.getCell();
