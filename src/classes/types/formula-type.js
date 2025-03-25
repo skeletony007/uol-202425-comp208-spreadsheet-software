@@ -15,15 +15,32 @@ class FormulaType extends DataType {
   static evaluate(formulaType, visited = new Set()) {
     if (visited.has(formulaType)) throw new Error(`DFS cycle found on ${this.getName()} ${formulaType.getValue()}`);
     const formulaTypeValue = formulaType.getValue();
+    const spreadsheet = formulaType.getCell().getColumn().getSpreadsheet();
+
+    const sumMatch = formulaTypeValue.match(/^=SUM\(([A-Z]+\d+):([A-Z]+\d+)\)$/);
+    if (sumMatch) {
+      const range = `${sumMatch[1]}:${sumMatch[2]}`;
+      const labels = Spreadsheet.getCellLabelsInRange(range);
+
+      let total = 0;
+      for (const label of labels) {
+        const refCell = spreadsheet.getCellByLabel(label);
+        const refCellData = refCell.getData();
+
+        if (refCellData instanceof FormulaType) {
+          const value = FormulaType.evaluate(refCellData);
+          total += isNaN(value) ? 0 : parseFloat(value);
+        } else {
+          const value = refCellData.getValue();
+          total += isNaN(value) ? 0 : parseFloat(value);
+        }
+      }
+      return total;
+    }
 
     const singleMatch = formulaTypeValue.match(/^=([A-Z]+)(\d+)$/); // Formula is a single-cell reference (e.g. "E4")
     if (singleMatch) {
-      const cellData = formulaType
-        .getCell()
-        .getColumn()
-        .getSpreadsheet()
-        .getCellByLabel(`${singleMatch[1]}${singleMatch[2]}`)
-        .getData();
+      const cellData = spreadsheet.getCellByLabel(`${singleMatch[1]}${singleMatch[2]}`).getData();
       switch (true) {
         case cellData instanceof FormulaType:
           return this.evaluate(cellData, visited.add(formulaType));
