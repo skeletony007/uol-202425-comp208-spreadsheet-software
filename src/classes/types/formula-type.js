@@ -28,7 +28,7 @@ class FormulaType extends DataType {
         const refCellData = refCell.getData();
 
         if (refCellData instanceof FormulaType) {
-          const value = FormulaType.evaluate(refCellData);
+          const value = FormulaType.evaluate(refCellData, visited.add(formulaType));
           total += isNaN(value) ? 0 : parseFloat(value);
         } else {
           const value = refCellData.getValue();
@@ -57,15 +57,21 @@ class FormulaType extends DataType {
     const spreadsheet = cell.getColumn().getSpreadsheet();
     const refs = new Set();
 
-    const sumMatch = formulaTypeValue.match(/^SUM\(([^)]+)\)$/i);
+    const sumMatch = formulaTypeValue.match(/^=SUM\(([A-Z]+\d+):([A-Z]+\d+)\)$/);
     if (sumMatch) {
-      console.log("Sum not implemented yet");
+      const range = `${sumMatch[1]}:${sumMatch[2]}`;
+      const labels = Spreadsheet.getCellLabelsInRange(range);
+      for (const label of labels) {
+        refs.add(spreadsheet.getCellByLabel(label));
+      }
+      return refs;
     }
 
     const singleMatch = formulaTypeValue.match(/^=([A-Z]+)(\d+)$/);
     if (singleMatch) {
       const refCell = spreadsheet.getCellByLabel(`${singleMatch[1]}${singleMatch[2]}`);
       if (refCell) refs.add(refCell);
+      return refs;
     }
 
     return refs;
