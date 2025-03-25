@@ -38,8 +38,8 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("spreadsheet-container").appendChild(spreadsheet.getHTMLTableElement());
   document.getElementById("formula-bar").replaceWith(spreadsheet.getFormulaBarHTMLInputElement());
 
-  const rows = 10;
-  const cols = 30; //Will need to implement logic for AA to increase
+  const rows = 0;
+  const cols = 0; //Will need to implement logic for AA to increase
 
   const columnHeaders = document.getElementById("column-headers");
   const tableBody = document.getElementById("spreadsheet-body");
@@ -54,348 +54,348 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   //Row header things
-  for (let row = 1; row < rows; row++) {
-    let tr = document.createElement("tr");
-    let rowHead = document.createElement("th");
-    rowHead.textContent = row;
-    tr.appendChild(rowHead);
+  // for (let row = 1; row < rows; row++) {
+  //   let tr = document.createElement("tr");
+  //   let rowHead = document.createElement("th");
+  //   rowHead.textContent = row;
+  //   tr.appendChild(rowHead);
 
-    //Creates cells
-    for (let col = 0; col < cols - 1; col++) {
-      let cell = document.createElement("td");
-      cell.contentEditable = "true";
+  //   //Creates cells
+  //   for (let col = 0; col < cols - 1; col++) {
+  //     let cell = document.createElement("td");
+  //     cell.contentEditable = "true";
 
-      //Hidden cell data
-      //let cellID = `${String.fromCharCode(65 + col)}${row}`; //A0, B0, C1, etc...
-      let cellID = `${getColumnHeader(col + 1)}${row}`;
-      //cell.dataset.cell = cellID
-      cellData[cellID] = {
-        element: cell,
-        formula: null,
-        isBold: false,
-        isItalic: false,
-      };
-      //dependencyGraph[cellID] = new Set();
+  //     //Hidden cell data
+  //     //let cellID = `${String.fromCharCode(65 + col)}${row}`; //A0, B0, C1, etc...
+  //     let cellID = `${getColumnHeader(col + 1)}${row}`;
+  //     //cell.dataset.cell = cellID
+  //     cellData[cellID] = {
+  //       element: cell,
+  //       formula: null,
+  //       isBold: false,
+  //       isItalic: false,
+  //     };
+  //     //dependencyGraph[cellID] = new Set();
 
-      //On single click, allow editing of computed value
-      cell.addEventListener("click", () => {
-        activeCell = cellID;
-        if (!isEditingFormula) {
-          handleCellSingleClick(cellID);
-        }
-      });
+  //     //On single click, allow editing of computed value
+  //     cell.addEventListener("click", () => {
+  //       activeCell = cellID;
+  //       if (!isEditingFormula) {
+  //         handleCellSingleClick(cellID);
+  //       }
+  //     });
 
-      //On double click, allow editing of formula (And hide styling)
-      cell.addEventListener("dblclick", () => {
-        isEditingFormula = true;
-        handleCellDoubleClick(cellID);
-        cell.style.fontWeight = "normal";
-        cell.style.fontStyle = "normal";
-      });
+  //On double click, allow editing of formula (And hide styling)
+  //     cell.addEventListener("dblclick", () => {
+  //       isEditingFormula = true;
+  //       handleCellDoubleClick(cellID);
+  //       cell.style.fontWeight = "normal";
+  //       cell.style.fontStyle = "normal";
+  //     });
 
-      //On unfocus, reapply styling, recompute formula, and update necessary cells
-      cell.addEventListener("blur", (event) => {
-        applyStyling(cellID);
-        isEditingFormula = false;
-        if (cellData[cellID].formula) {
-          cell.textContent = evaluateFormula(cellData[cellID].formula, cellID);
+  //     //On unfocus, reapply styling, recompute formula, and update necessary cells
+  //     cell.addEventListener("blur", (event) => {
+  //       applyStyling(cellID);
+  //       isEditingFormula = false;
+  //       if (cellData[cellID].formula) {
+  //         cell.textContent = evaluateFormula(cellData[cellID].formula, cellID);
 
-          if (detectCycleDFS(cellID, cellData[cellID].formula)) {
-            cell.textContent = "Error";
-            cellData[cellData[cellID].formula].element.textContent = "Error";
-            updateDependencies(cellID);
-            return;
-          }
-        }
+  //         if (detectCycleDFS(cellID, cellData[cellID].formula)) {
+  //           cell.textContent = "Error";
+  //           cellData[cellData[cellID].formula].element.textContent = "Error";
+  //           updateDependencies(cellID);
+  //           return;
+  //         }
+  //       }
 
-        updateDependencies(cellID);
-        applyStyling(cellID);
-      });
+  //       updateDependencies(cellID);
+  //       applyStyling(cellID);
+  //     });
 
-      //Mainly for formula bar update
-      cell.addEventListener("focus", () => {
-        isEditingFormula = true;
-        activeCell = cellID;
-        if (cellData[cellID].formula) {
-          formulaBar.value = cellData[cellID].formula;
-        } else {
-          formulaBar.value = cell.textContent;
-        }
-      });
+  //     //Mainly for formula bar update
+  //     cell.addEventListener("focus", () => {
+  //       isEditingFormula = true;
+  //       activeCell = cellID;
+  //       if (cellData[cellID].formula) {
+  //         formulaBar.value = cellData[cellID].formula;
+  //       } else {
+  //         formulaBar.value = cell.textContent;
+  //       }
+  //     });
 
-      //Update cell on Enter press
-      cell.addEventListener("keypress", (event) => {
-        if (event.key === "Enter") {
-          event.preventDefault();
-          cell.blur();
-        }
-      });
+  //     //Update cell on Enter press
+  //     cell.addEventListener("keypress", (event) => {
+  //       if (event.key === "Enter") {
+  //         event.preventDefault();
+  //         cell.blur();
+  //       }
+  //     });
 
-      cell.addEventListener("input", () => {
-        handleCellInput(event, cellID);
-      });
+  //     cell.addEventListener("input", () => {
+  //       handleCellInput(event, cellID);
+  //     });
 
-      tr.appendChild(cell);
-    }
+  //     tr.appendChild(cell);
+  //   }
 
-    tableBody.appendChild(tr);
-  }
+  //   tableBody.appendChild(tr);
+  // }
 
-  function handleCellInput(event, cellID) {
-    const cell = event.target;
-    const value = cell.textContent;
+  // function handleCellInput(event, cellID) {
+  //   const cell = event.target;
+  //   const value = cell.textContent;
 
-    if (value.startsWith("=")) {
-      //Need to sort all this out so it's not 300 if value.starts lines
-      //For simple = formula
-      let referenceID = value.substring(1).toUpperCase(); //=a0 => A0 etc
-      clearOldDependencies(cellID);
-      if (isValidSumFormula(value)) {
-        let sumResult = computeSum(referenceID);
-        cell.textContent = sumResult;
-        cellData[cellID].formula = referenceID;
+  //   if (value.startsWith("=")) {
+  //     //Need to sort all this out so it's not 300 if value.starts lines
+  //     //For simple = formula
+  //     let referenceID = value.substring(1).toUpperCase(); //=a0 => A0 etc
+  //     clearOldDependencies(cellID);
+  //     if (isValidSumFormula(value)) {
+  //       let sumResult = computeSum(referenceID);
+  //       cell.textContent = sumResult;
+  //       cellData[cellID].formula = referenceID;
 
-        let match = referenceID.match(/^SUM\(([^)]+)\)$/i);
-        if (!match) {
-          return;
-        }
-        let range = match[1];
-        let cellsInRange = getCellsInRange(range);
+  //       let match = referenceID.match(/^SUM\(([^)]+)\)$/i);
+  //       if (!match) {
+  //         return;
+  //       }
+  //       let range = match[1];
+  //       let cellsInRange = getCellsInRange(range);
 
-        if (cellsInRange.includes(cellID)) {
-          cellData[cellID].element.textContent = "ERROR";
-          return;
-        }
+  //       if (cellsInRange.includes(cellID)) {
+  //         cellData[cellID].element.textContent = "ERROR";
+  //         return;
+  //       }
 
-        cellsInRange.forEach((refCell) => {
-          if (!dependencyGraph[refCell]) {
-            dependencyGraph[refCell] = new Set();
-          }
-          dependencyGraph[refCell].add(cellID);
-        });
+  //       cellsInRange.forEach((refCell) => {
+  //         if (!dependencyGraph[refCell]) {
+  //           dependencyGraph[refCell] = new Set();
+  //         }
+  //         dependencyGraph[refCell].add(cellID);
+  //       });
 
-        updateCell(cellID);
-      }
+  //       updateCell(cellID);
+  //     }
 
-      if (cellData[referenceID]) {
-        cellData[cellID].formula = referenceID;
+  //     if (cellData[referenceID]) {
+  //       cellData[cellID].formula = referenceID;
 
-        if (!dependencyGraph[referenceID]) {
-          //If no dependency cet (Should always be one)
-          dependencyGraph[referenceID] = new Set();
-        }
-        dependencyGraph[referenceID].add(cellID); //Add dependency, e.g. B0 referencing A0 adds B0 to A0's set
-        updateCell(cellID);
-      } else {
-        //Need to do anything?
-      }
-    } else {
-      cellData[cellID].formula = null; //Needs to be changed when we have non =CELL formulas
-      removeDependency(cellID);
-    }
-    formulaBar.value = value;
-  }
+  //       if (!dependencyGraph[referenceID]) {
+  //         //If no dependency cet (Should always be one)
+  //         dependencyGraph[referenceID] = new Set();
+  //       }
+  //       dependencyGraph[referenceID].add(cellID); //Add dependency, e.g. B0 referencing A0 adds B0 to A0's set
+  //       updateCell(cellID);
+  //     } else {
+  //       //Need to do anything?
+  //     }
+  //   } else {
+  //     cellData[cellID].formula = null; //Needs to be changed when we have non =CELL formulas
+  //     removeDependency(cellID);
+  //   }
+  //   formulaBar.value = value;
+  // }
 
-  function handleCellSingleClick(cellID) {
-    let cell = cellData[cellID];
+  // function handleCellSingleClick(cellID) {
+  //   let cell = cellData[cellID];
 
-    if (cell.formula) {
-      cell.element.textContent = evaluateFormula(cell.formula, cellID); //Show computed value
-    }
-  }
+  //   if (cell.formula) {
+  //     cell.element.textContent = evaluateFormula(cell.formula, cellID); //Show computed value
+  //   }
+  // }
 
-  function handleCellDoubleClick(cellID) {
-    let cell = cellData[cellID];
+  // function handleCellDoubleClick(cellID) {
+  //   let cell = cellData[cellID];
 
-    if (cell.formula) {
-      cell.element.textContent = "=" + cell.formula; //Show formula (Only for = right now)
-    }
-  }
+  //   if (cell.formula) {
+  //     cell.element.textContent = "=" + cell.formula; //Show formula (Only for = right now)
+  //   }
+  // }
 
-  function updateCell(CellID) {
-    let cell = cellData[CellID];
+  // function updateCell(CellID) {
+  //   let cell = cellData[CellID];
 
-    if (!cell.formula) return;
+  //   if (!cell.formula) return;
 
-    let formula = cell.formula.toUpperCase();
+  //   let formula = cell.formula.toUpperCase();
 
-    if (isValidSumFormula(formula, CellID)) {
-      cell.element.textContent = computeSum(formula, CellID);
-    } else {
-      let referencedCell = cellData[cell.formula];
-      if (referencedCell) {
-        cell.element.textContent = referencedCell.element.textContent;
-      } else {
-        cell.element.textContent = "Not Found";
-      }
-    }
-  }
+  //   if (isValidSumFormula(formula, CellID)) {
+  //     cell.element.textContent = computeSum(formula, CellID);
+  //   } else {
+  //     let referencedCell = cellData[cell.formula];
+  //     if (referencedCell) {
+  //       cell.element.textContent = referencedCell.element.textContent;
+  //     } else {
+  //       cell.element.textContent = "Not Found";
+  //     }
+  //   }
+  // }
 
-  function updateDependencies(cellID) {
-    if (dependencyGraph[cellID]) {
-      dependencyGraph[cellID].forEach((dependentCell) => {
-        if (cellData[cellID].element.textContent == "Error") {
-          //Propogate error text
-          console.log("Setting cell " + dependentCell + " to error");
-          cellData[dependentCell].element.textContent = "Error";
-          return;
-        }
-        updateCell(dependentCell);
-        updateDependencies(dependentCell);
-      });
-    }
-  }
+  // function updateDependencies(cellID) {
+  //   if (dependencyGraph[cellID]) {
+  //     dependencyGraph[cellID].forEach((dependentCell) => {
+  //       if (cellData[cellID].element.textContent == "Error") {
+  //         //Propogate error text
+  //         console.log("Setting cell " + dependentCell + " to error");
+  //         cellData[dependentCell].element.textContent = "Error";
+  //         return;
+  //       }
+  //       updateCell(dependentCell);
+  //       updateDependencies(dependentCell);
+  //     });
+  //   }
+  // }
 
-  function removeDependency(cellID) {
-    Object.keys(dependencyGraph).forEach((key) => {
-      dependencyGraph[key].delete(cellID);
-    });
-  }
+  // function removeDependency(cellID) {
+  //   Object.keys(dependencyGraph).forEach((key) => {
+  //     dependencyGraph[key].delete(cellID);
+  //   });
+  // }
 
-  function clearOldDependencies(cellID) {
-    Object.keys(dependencyGraph).forEach((refCell) => {
-      dependencyGraph[refCell].delete(cellID);
-      if (dependencyGraph[refCell].size === 0) {
-        delete dependencyGraph[refCell]; // Clean up empty entries
-      }
-    });
-  }
+  // function clearOldDependencies(cellID) {
+  //   Object.keys(dependencyGraph).forEach((refCell) => {
+  //     dependencyGraph[refCell].delete(cellID);
+  //     if (dependencyGraph[refCell].size === 0) {
+  //       delete dependencyGraph[refCell]; // Clean up empty entries
+  //     }
+  //   });
+  // }
 
-  function detectCycleDFS(startCell, targetCell, visited = new Set()) {
-    if (!dependencyGraph[targetCell]) {
-      return false; //No dependencies
-    }
+  // function detectCycleDFS(startCell, targetCell, visited = new Set()) {
+  //   if (!dependencyGraph[targetCell]) {
+  //     return false; //No dependencies
+  //   }
 
-    if (visited.has(targetCell)) {
-      return true; //Cycle found
-    }
+  //   if (visited.has(targetCell)) {
+  //     return true; //Cycle found
+  //   }
 
-    visited.add(targetCell);
+  //   visited.add(targetCell);
 
-    for (let cell of dependencyGraph[targetCell]) {
-      //Main DFS traversal
-      if (detectCycleDFS(startCell, cell, visited)) {
-        return true;
-      }
-    }
+  //   for (let cell of dependencyGraph[targetCell]) {
+  //     //Main DFS traversal
+  //     if (detectCycleDFS(startCell, cell, visited)) {
+  //       return true;
+  //     }
+  //   }
 
-    return false;
-  }
+  //   return false;
+  // }
 
-  function computeFormula(refID) {
-    let refCell = cellData[refID];
-    return refCell ? refCell.element.textContent : "Not Found";
-  }
+  // function computeFormula(refID) {
+  //   let refCell = cellData[refID];
+  //   return refCell ? refCell.element.textContent : "Not Found";
+  // }
 
-  function evaluateFormula(formula, currentCell) {
-    if (!formula || typeof formula !== "string") {
-      return null;
-    }
+  // function evaluateFormula(formula, currentCell) {
+  //   if (!formula || typeof formula !== "string") {
+  //     return null;
+  //   }
 
-    if (isValidSumFormula(formula)) {
-      return computeSum(formula, currentCell);
-    } else if (cellData[formula]) {
-      return computeFormula(formula);
-    } else {
-      return "Formula error";
-    }
-  }
+  //   if (isValidSumFormula(formula)) {
+  //     return computeSum(formula, currentCell);
+  //   } else if (cellData[formula]) {
+  //     return computeFormula(formula);
+  //   } else {
+  //     return "Formula error";
+  //   }
+  // }
 
-  function computeSum(formula, currentCell) {
-    let match = formula.match(/^SUM\(([^)]+)\)$/i);
-    if (!match) {
-      return;
-    }
-    let range = match[1];
-    let cells = getCellsInRange(range);
+  // function computeSum(formula, currentCell) {
+  //   let match = formula.match(/^SUM\(([^)]+)\)$/i);
+  //   if (!match) {
+  //     return;
+  //   }
+  //   let range = match[1];
+  //   let cells = getCellsInRange(range);
 
-    if (!cells) {
-      return;
-    }
+  //   if (!cells) {
+  //     return;
+  //   }
 
-    if (cells.includes(currentCell)) {
-      return "ERROR";
-    }
+  //   if (cells.includes(currentCell)) {
+  //     return "ERROR";
+  //   }
 
-    if (detectCycleDFS(currentCell, currentCell)) {
-      return "ERROR";
-    }
+  //   if (detectCycleDFS(currentCell, currentCell)) {
+  //     return "ERROR";
+  //   }
 
-    sum = 0;
-    cells.forEach((cellID) => {
-      let cellVal = cellData[cellID].element.textContent;
+  //   sum = 0;
+  //   cells.forEach((cellID) => {
+  //     let cellVal = cellData[cellID].element.textContent;
 
-      let num = parseFloat(cellVal);
-      if (!isNaN(num)) {
-        sum += num;
-      }
-    });
+  //     let num = parseFloat(cellVal);
+  //     if (!isNaN(num)) {
+  //       sum += num;
+  //     }
+  //   });
 
-    return sum;
-  }
+  //   return sum;
+  // }
 
-  function getCellsInRange(range) {
-    let match = range.match(/^([A-Z]+)(\d+):([A-Z]+)(\d+)$/);
+  // function getCellsInRange(range) {
+  //   let match = range.match(/^([A-Z]+)(\d+):([A-Z]+)(\d+)$/);
 
-    if (!match) {
-      return;
-    }
+  //   if (!match) {
+  //     return;
+  //   }
 
-    let [, startCol, startRow, endCol, endRow] = match; //Assign and trim off full match at start
+  //   let [, startCol, startRow, endCol, endRow] = match; //Assign and trim off full match at start
 
-    startRow = parseInt(startRow);
-    endRow = parseInt(endRow);
-    startCol = getColumnIndex(startCol);
-    endCol = getColumnIndex(endCol);
+  //   startRow = parseInt(startRow);
+  //   endRow = parseInt(endRow);
+  //   startCol = getColumnIndex(startCol);
+  //   endCol = getColumnIndex(endCol);
 
-    let selectedCells = [];
+  //   let selectedCells = [];
 
-    for (let row = startRow; row <= endRow; row++) {
-      for (let col = startCol; col <= endCol; col++) {
-        let cellID = `${getColumnHeader(col)}${row}`;
+  //   for (let row = startRow; row <= endRow; row++) {
+  //     for (let col = startCol; col <= endCol; col++) {
+  //       let cellID = `${getColumnHeader(col)}${row}`;
 
-        selectedCells.push(cellID);
-      }
-    }
+  //       selectedCells.push(cellID);
+  //     }
+  //   }
 
-    return selectedCells;
-  }
+  //   return selectedCells;
+  // }
 
-  function isValidSumFormula(formula) {
-    if (formula.startsWith("=")) {
-      formula = formula.substring(1);
-    }
-    let match = formula
-      .trim()
-      .toUpperCase()
-      .match(/^SUM\(([A-Z]+\d+):([A-Z]+\d+)\)$/);
-    if (!match) return false;
+  // function isValidSumFormula(formula) {
+  //   if (formula.startsWith("=")) {
+  //     formula = formula.substring(1);
+  //   }
+  //   let match = formula
+  //     .trim()
+  //     .toUpperCase()
+  //     .match(/^SUM\(([A-Z]+\d+):([A-Z]+\d+)\)$/);
+  //   if (!match) return false;
 
-    let [, startCell, endCell] = match;
-    return isValidCellReference(startCell) && isValidCellReference(endCell);
-  }
+  //   let [, startCell, endCell] = match;
+  //   return isValidCellReference(startCell) && isValidCellReference(endCell);
+  // }
 
-  function isValidCellReference(cell) {
-    return /^[A-Z]+[0-9]+$/.test(cell);
-  }
+  // function isValidCellReference(cell) {
+  //   return /^[A-Z]+[0-9]+$/.test(cell);
+  // }
 
-  function getColumnHeader(col) {
-    let label = "";
-    while (col > 0) {
-      let letterNum = (col - 1) % 26;
-      label = String.fromCharCode(65 + letterNum) + label;
-      col = Math.floor((col - 1) / 26);
-    }
-    return label;
-  }
+  // function getColumnHeader(col) {
+  //   let label = "";
+  //   while (col > 0) {
+  //     let letterNum = (col - 1) % 26;
+  //     label = String.fromCharCode(65 + letterNum) + label;
+  //     col = Math.floor((col - 1) / 26);
+  //   }
+  //   return label;
+  // }
 
-  function getColumnIndex(col) {
-    let index = 0;
-    for (let i = 0; i < col.length; i++) {
-      index = index * 26 + (col.charCodeAt(i) - 64);
-    }
-    return index;
-  }
+  // function getColumnIndex(col) {
+  //   let index = 0;
+  //   for (let i = 0; i < col.length; i++) {
+  //     index = index * 26 + (col.charCodeAt(i) - 64);
+  //   }
+  //   return index;
+  // }
 });
 
 //#region Text stuff

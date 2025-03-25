@@ -14,16 +14,15 @@ class FormulaType extends DataType {
    */
   static evaluate(formulaType, visited = new Set()) {
     if (visited.has(formulaType)) throw new Error(`DFS cycle found on ${this.getName()} ${formulaType.getValue()}`);
-
     const formulaTypeValue = formulaType.getValue();
 
-    const match = formulaTypeValue.match(/^=([A-Z]+)(\d+)$/); // Formula is a single-cell reference (e.g. "E4")
-    if (match) {
+    const singleMatch = formulaTypeValue.match(/^=([A-Z]+)(\d+)$/); // Formula is a single-cell reference (e.g. "E4")
+    if (singleMatch) {
       const cellData = formulaType
         .getCell()
         .getColumn()
         .getSpreadsheet()
-        .getCellByLabel(`${match[1]}${match[2]}`)
+        .getCellByLabel(`${singleMatch[1]}${singleMatch[2]}`)
         .getData();
       switch (true) {
         case cellData instanceof FormulaType:
@@ -33,5 +32,25 @@ class FormulaType extends DataType {
           return cellData.getValue();
       }
     } else throw new Error(`Could not evaluate formula: ${formulaTypeValue}`);
+  }
+
+  getReferencedCells(formulaType) {
+    const formulaTypeValue = formulaType.getValue();
+    const cell = this.getCell();
+    const spreadsheet = cell.getColumn().getSpreadsheet();
+    const refs = new Set();  
+  
+    const sumMatch = formulaTypeValue.match(/^SUM\(([^)]+)\)$/i);
+    if (sumMatch) {
+      console.log("Sum not implemented yet")
+    }
+  
+    const singleMatch = formulaTypeValue.match(/^=([A-Z]+)(\d+)$/);
+    if (singleMatch) {
+      const refCell = spreadsheet.getCellByLabel(`${singleMatch[1]}${singleMatch[2]}`);
+      if (refCell) refs.add(refCell);
+    }
+  
+    return refs;
   }
 }

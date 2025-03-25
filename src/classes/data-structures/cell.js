@@ -98,13 +98,50 @@ class Cell {
    * @returns {Cell} This Cell instance
    */
   setData(data) {
+    console.log("Called setdata");
     if (!Cell.getAvailableTypes().some((dataType) => data instanceof dataType)) {
+      console.log(data);
+      console.log("Error 1");
       throw Cell.invalidDataTypeError;
     }
 
-    this.#data = data.setCell(this);
+    if (!this.#column) {
+      this.#data = data;
+      return;
+    }
 
+    // if (this.#data === data) {
+    //   return; // avoid unnecessary reprocessing
+    // }
+
+    const spreadsheet = this.getColumn().getSpreadsheet();
+    spreadsheet.removeDependenciesFrom(this);
+    this.#data = data;
+
+    if (data instanceof FormulaType) {
+      try {
+        data.getCell();
+      } catch (error) {
+        data.setCell(this);
+      }
+      const refs = data.getReferencedCells(data);
+      console.log(refs);
+      for (const source of refs) {
+        spreadsheet.addDependency(source, this);
+      }
+    }
+
+    this.#renderAsText();
+    spreadsheet.updateDependentsOf(this);
     return this;
+  }
+
+  recompute() {
+    const spreadsheet = this.getColumn().getSpreadsheet();
+    if (this.#data instanceof FormulaType) {
+      const value = FormulaType.evaluate(this.#data);
+      this.#renderAsText(value); // update UI with new value
+    }
   }
 
   /**
@@ -112,8 +149,7 @@ class Cell {
    * @returns {Cell} This Cell instance
    */
   setColumn(column) {
-    if (this.#column)
-      throw new Error(`${this.constructor.name} instances can only be assigned a ${Column.name} once`);
+    if (this.#column) throw new Error(`${this.constructor.name} instances can only be assigned a ${Column.name} once`);
     if (!(column instanceof Column)) throw new Error(`Invalid ${Column.name}`);
 
     this.#column = column;
@@ -220,6 +256,7 @@ class Cell {
       throw new Error("Cell input did not match any available data type");
     }
 
+    console.log("Calling set data from inputValue");
     this.setData(matchingType.parse(value));
     this.#renderAsText();
     this.#renderFormulaBar();

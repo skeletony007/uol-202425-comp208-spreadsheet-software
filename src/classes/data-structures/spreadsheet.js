@@ -5,6 +5,7 @@ class Spreadsheet {
   #selectedCells = [];
   #htmlTableElement;
   #formulaBarHTMLInputElement;
+  dependencyGraph = new Map(); //Cell -> Set<Cell>
 
   static columnIndexByLabel = new Map(); // shared cache column index by label populated as they are found
   static columnLabelByIndex = new Map(); // shared cache column label by index populated as they are found
@@ -141,7 +142,7 @@ class Spreadsheet {
    */
   getWorkbook() {
     if (!this.#workbook) throw new Error(`${this.constructor.name} does not belong to a ${Workbook.name}`);
-    
+
     return this.#workbook;
   }
 
@@ -314,5 +315,43 @@ class Spreadsheet {
     this.setFormulaBarHTMLInputElement(htmlInputElement);
 
     return htmlInputElement;
+  }
+
+  //Source cell is where the data comes from, dependent cell is a cell that relies on that data
+  //Eg if A1 is =B1, then B1 is the source cell, A1 is the dependent cell
+  addDependency(sourceCell, dependentCell) {
+    if (!this.dependencyGraph.has(sourceCell)) {
+      this.dependencyGraph.set(sourceCell, new Set());
+    }
+    this.dependencyGraph.get(sourceCell).add(dependentCell);
+  }
+
+  removeDependenciesFrom(dependentCell) {
+    for (const dependencies of this.dependencyGraph.values()) {
+      dependencies.delete(dependentCell);
+    }
+  }
+
+  //If A1 is =SUM(...) then dependencies{A1} -> Set{...}
+  //If B1 is =A1, then dependencies{B1} = Set{A1}
+  //That is B1 relies upon A1,
+  //updateDependentsOf(A1) should update all cells that rely on A1
+  updateDependentsOf(sourceCell) {
+    console.log("Called update dependents on" + sourceCell.getData().getValue())
+    const dependents = this.dependencyGraph.get(sourceCell) || new Set();
+    console.log(dependents)
+    if (dependents.size == 0) {
+      console.log("No dependents")
+      return;
+    }
+    console.log("Are dependents")
+    for (const dependent of dependents) {
+      const data = dependent.getData();
+      if (data instanceof FormulaType) { //Things that are able to reference other cells can only be formulas, so should be true in all cases
+        console.log("calling set data from updateDependents")
+        dependent.recompute();
+        this.updateDependentsOf(dependent)
+      }
+    }
   }
 }
