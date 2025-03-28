@@ -1,5 +1,4 @@
 - Check error messages, jsdoc, and this.constructor style references
 - Copy pasta Lewis's code to my get.*Element() methods
-- Use dependency graph optimisations (can we cache it?) to re-render formula
-  cells dynamically when referenced cells change
 - Fix issues with date data type parse() method
+- Consider clearing DependencyGraph lazily instead of synchronously

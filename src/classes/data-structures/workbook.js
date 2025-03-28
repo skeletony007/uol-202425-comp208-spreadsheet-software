@@ -1,10 +1,12 @@
 /**
  *
  * @class
- * @classdesc A workbook contains one or more spreadsheets
+ * @classdesc A workbook contains some unique spreadsheets
  */
 class Workbook {
+  // TODO: Change this to spreadsheetsByName
   #spreadsheets;
+  #dependencyGraph = new DependencyGraph();
 
   /** @param {Spreadsheet[]} spreadsheets */
   constructor(spreadsheets = []) {
@@ -20,12 +22,19 @@ class Workbook {
    * Side effect: Injects this Workbook instance into all spreadsheets brokering
    * spreadsheet-to-spreadsheet communication.
    *
-   * @param {any} spreadsheets New spreadsheets
+   * @param {Spreadsheet[]} spreadsheets New spreadsheets
    * @returns {Workbook} This Workbook instance
    */
   setSpreadsheets(spreadsheets) {
     this.#spreadsheets = spreadsheets.map((spreadsheet) => spreadsheet.setWorkbook(this));
 
     return this;
+  }
+
+  /**
+   * @returns {DependencyGraph}
+   */
+  getDependencyGraph() {
+    return this.#dependencyGraph;
   }
 }

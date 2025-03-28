@@ -17,9 +17,9 @@ class DataType {
   #cell;
 
   constructor(value) {
-    if (this === DataType) throw new Error(`Cannot construct ${this.name} instances directly`);
+    if (this.constructor === DataType) throw new Error(`Cannot construct ${this.constructor.name} instances directly`);
 
-    this.setValue(value);
+    this.#setValue(value);
   }
 
   /**
@@ -38,21 +38,7 @@ class DataType {
     return this.#cell;
   }
 
-  /**
-   * @param {Cell} cell The Cell instance encapsulating this DataType
-   * @returns {DataType} This DataType instance
-   */
-  setCell(cell) {
-    if (this.#cell)
-      throw new Error(`${this.constructor.name} instances can only be assigned a ${Cell.name} once`);
-    if (!(cell instanceof Cell)) throw new Error(`Invalid ${Cell.name}`);
-
-    this.#cell = cell;
-
-    return this;
-  }
-
-  setValue(value) {
+  #setValue(value) {
     if (!this.constructor.test(value))
       throw new Error(`Invalid value for data type ${this.constructor.getName()}: ${value}`);
 
@@ -62,12 +48,23 @@ class DataType {
   }
 
   /**
+   * @param {Cell} cell The Cell instance encapsulating this DataType
+   * @returns {DataType} This DataType instance
+   */
+  setCell(cell) {
+    if (this.#cell) throw new Error(`${this.constructor.name} instances can only be assigned a ${Cell.name} once`);
+    if (!(cell instanceof Cell)) throw new Error(`Invalid ${Cell.name}`);
+
+    this.#cell = cell;
+
+    return this;
+  }
+
+  /**
    * @returns {string} The unique name of this type (for showing in UI buttons
    */
   static getName() {
-    if (this === DataType) {
-      throw new Error(`Cannot call ${this.getName.name} on abstract class ${this.name}`);
-    }
+    if (this === DataType) throw new Error(`Cannot call ${this.getName.name} on abstract class ${this.name}`);
 
     return this.typeName;
   }

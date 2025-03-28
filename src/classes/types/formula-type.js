@@ -4,34 +4,69 @@ class FormulaType extends DataType {
   static rank = Infinity;
 
   static parse(value) {
-    return new FormulaType(String(value));
+    return new this(String(value));
   }
 
   /**
-   * @param {FormulaType} formulaType FormulaType instance
-   * @param {Set} visited All visited DataType instances during this evaluation (for DFS)
-   * @returns {String} Formula result
+   * @param {DataType} dataType FormulaType (or DataType) instance
+   * @param {Set<DataType>} visited Set of all visited DataType instances during this evaluation path (for DFS)
+   * @param {DataType} lastVisited the last visited DataType instance (always FormulaType)
+   * @param {Cell} cause Cause (for DependencyGraph)
+   * @returns {string} Formula result
    */
-  static evaluate(formulaType, visited = new Set()) {
-    if (visited.has(formulaType)) throw new Error(`DFS cycle found on ${this.getName()} ${formulaType.getValue()}`);
+  static evaluate(dataType, visited = new Set(), lastVisited = null, cause = null) {
+    if (!(visited instanceof Set)) throw new Error(`Parameter visited must be a ${Set.name}`);
 
-    const formulaTypeValue = formulaType.getValue();
+    if (visited.has(dataType)) {
+      const dependencyGraph = dataType.getCell().getColumn().getSpreadsheet().getWorkbook().getDependencyGraph();
+      dependencyGraph.removeDependenciesByCause(cause);
+
+      throw new Error(`DFS cycle found on ${this.getName()}`);
+    }
+
+    if (lastVisited && cause) {
+      if (!(lastVisited instanceof FormulaType)) throw new Error();
+
+      const dependencyGraph = dataType.getCell().getColumn().getSpreadsheet().getWorkbook().getDependencyGraph();
+      dependencyGraph.addDependency(lastVisited.getCell(), dataType.getCell(), cause);
+    }
+
+    if (!(dataType instanceof this)) return dataType.getValue();
+
+    // NOTE: Now we know that DataType is of data type formula (this, FormulaType)
+    const formulaTypeValue = dataType.getValue();
+
+    const sumMatch = formulaTypeValue.match(/^=SUM\(([A-Z]+\d+):([A-Z]+\d+)\)$/);
+    if (sumMatch) {
+      const range = `${sumMatch[1]}:${sumMatch[2]}`;
+      const labels = Spreadsheet.getCellLabelsInRange(range);
+
+      let total = 0;
+      for (const label of labels) {
+        const refCell = spreadsheet.getCellByLabel(label);
+        const refCellData = refCell.getData();
+
+        const value = FormulaType.evaluate(
+          refCellData,
+          new Set(visited).add(dataType),
+          dataType,
+          cause ? cause : dataType.getCell(),
+        );
+
+        total += NumberType.test(value) ? Number(value) : 0;
+      }
+      return total;
+    }
 
     const match = formulaTypeValue.match(/^=([A-Z]+)(\d+)$/); // Formula is a single-cell reference (e.g. "E4")
-    if (match) {
-      const cellData = formulaType
-        .getCell()
-        .getColumn()
-        .getSpreadsheet()
-        .getCellByLabel(`${match[1]}${match[2]}`)
-        .getData();
-      switch (true) {
-        case cellData instanceof FormulaType:
-          return this.evaluate(cellData, visited.add(formulaType));
+    if (match)
+      return this.evaluate(
+        dataType.getCell().getColumn().getSpreadsheet().getCellByLabel(`${match[1]}${match[2]}`).getData(),
+        new Set(visited).add(dataType),
+        dataType,
+        cause ? cause : dataType.getCell(),
+      );
 
-        default:
-          return cellData.getValue();
-      }
-    } else throw new Error(`Could not evaluate formula: ${formulaTypeValue}`);
+    throw new Error(`Could not evaluate formula: ${formulaTypeValue}`);
   }
 }

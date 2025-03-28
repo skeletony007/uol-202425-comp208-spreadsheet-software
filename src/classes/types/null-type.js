@@ -13,6 +13,6 @@ class NullType extends DataType {
   }
 
   static parse(_) {
-    return new NullType();
+    return new this();
   }
 }

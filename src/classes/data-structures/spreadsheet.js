@@ -20,7 +20,7 @@ class Spreadsheet {
    * ];
    * ```
    *
-   * @param {String} name Name for this spreadsheet
+   * @param {string} name Name for this spreadsheet
    * @param {Array[]} array Two dimensional array (rows can have different numbers of columns)
    */
   constructor(name = "", array = []) {
@@ -141,7 +141,7 @@ class Spreadsheet {
    */
   getWorkbook() {
     if (!this.#workbook) throw new Error(`${this.constructor.name} does not belong to a ${Workbook.name}`);
-    
+
     return this.#workbook;
   }
 

@@ -35,10 +35,7 @@ class Cell {
    * @param {DataType} data
    */
   constructor(data = new NullType()) {
-    if (!Cell.getAvailableTypes().some((dataType) => data instanceof dataType)) {
-      console.log("test");
-      throw Cell.invalidDataTypeError;
-    }
+    if (!Cell.getAvailableTypes().some((dataType) => data instanceof dataType)) throw Cell.invalidDataTypeError;
 
     this.setData(data);
   }
@@ -102,7 +99,13 @@ class Cell {
       throw Cell.invalidDataTypeError;
     }
 
+    let dependencyGraph;
+    try {
+      dependencyGraph = this.getColumn().getSpreadsheet().getWorkbook().getDependencyGraph();
+      dependencyGraph.removeDependenciesByCause(this);
+    } catch (error) {}
     this.#data = data.setCell(this);
+    if (dependencyGraph) dependencyGraph.getDependentsBySource(this).forEach((dependecy) => dependecy.renderAsText());
 
     return this;
   }
@@ -112,8 +115,7 @@ class Cell {
    * @returns {Cell} This Cell instance
    */
   setColumn(column) {
-    if (this.#column)
-      throw new Error(`${this.constructor.name} instances can only be assigned a ${Column.name} once`);
+    if (this.#column) throw new Error(`${this.constructor.name} instances can only be assigned a ${Column.name} once`);
     if (!(column instanceof Column)) throw new Error(`Invalid ${Column.name}`);
 
     this.#column = column;
@@ -131,7 +133,7 @@ class Cell {
     }
 
     this.#isBold = isBold;
-    this.#renderAsText();
+    this.renderAsText();
     return this;
   }
 
@@ -145,7 +147,7 @@ class Cell {
     }
 
     this.#isItalic = isItalic;
-    this.#renderAsText();
+    this.renderAsText();
     return this;
   }
 
@@ -205,7 +207,7 @@ class Cell {
       this.#renderAsInput();
     });
     this.#setHTMLTableCellElement(htmlTableCellElement);
-    this.#renderAsText();
+    this.renderAsText();
 
     return htmlTableCellElement;
   }
@@ -221,7 +223,7 @@ class Cell {
     }
 
     this.setData(matchingType.parse(value));
-    this.#renderAsText();
+    this.renderAsText();
     this.#renderFormulaBar();
   }
 
@@ -245,7 +247,7 @@ class Cell {
   }
 
   /** @returns {Cell} This Cell instance */
-  #renderAsText() {
+  renderAsText() {
     const data = this.getData();
     const htmlTableCellElement = this.getHTMLTableCellElement();
 
