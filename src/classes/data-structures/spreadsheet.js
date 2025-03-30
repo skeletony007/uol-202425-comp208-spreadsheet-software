@@ -1,8 +1,23 @@
 class Spreadsheet {
+  /**
+   * Used as a name label in the workbook.
+   *
+   * @type{string} The name of this spreadsheet
+   * @see {@link Spreadsheet#setName}
+   * @see {@link Spreadsheet#getName}
+   */
   #name;
+
   #columns;
   #workbook;
+
+  /**
+   * @type{Cell[]} The list of all currently selected cells
+   * @see {@link Spreadsheet#setSelectedCells}
+   * @see {@link Spreadsheet#getSelectedCells}
+   */
   #selectedCells = [];
+
   #htmlTableElement;
   #formulaBarHTMLInputElement;
 
@@ -20,8 +35,10 @@ class Spreadsheet {
    * ];
    * ```
    *
-   * @param {string} name Name for this spreadsheet
-   * @param {Array[]} array Two dimensional array (rows can have different numbers of columns)
+   * - Rows with a different number of columns are expanded with null data type.
+   *
+   * @param {string} name The name for this spreadsheet
+   * @param {[][]} array The two dimensional array
    */
   constructor(name = "", array = []) {
     const columns = [];
@@ -71,8 +88,13 @@ class Spreadsheet {
   }
 
   /**
-   * @param {string} label Column label e.g. "A" or "AC"
-   * @returns {number} Column index
+   * Get a column array index using a Microsoft Excel-like column label (e.g.
+   * "A" or "AC"). Labels start from "A" and are base 26 with the alphabet
+   * digits: "A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M",
+   * "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", and "Z".
+   *
+   * @param {string} label Column label
+   * @returns {number} Column array index
    */
   static getColumnIndexByLabel(label) {
     const columnIndexByLabel = Spreadsheet.columnIndexByLabel;
@@ -96,8 +118,12 @@ class Spreadsheet {
   }
 
   /**
-   * @param {string} range Cell range e.g. "A1:B2"
-   * @returns {string[]} List-like-vector of cell labels included in the range
+   * Get cells using a range e.g. "A1:B2" where "A1" labels the start of the range
+   * and "B2" labels the end.
+   *
+   * @param {string} range Cell range
+   * @returns {string[]} Cell labels included in the range
+   * @see {@link Spreadsheet.getColumnIndexByLabel}
    */
   static getCellLabelsInRange(range) {
     const match = range.match(/^([A-Z]+)(\d+):([A-Z]+)(\d+)$/);
@@ -105,8 +131,8 @@ class Spreadsheet {
     if (!match) {
       throw new Error(`Parameter is not a cell range: ${range}`);
     }
-
-    const [, startColumnLabel, startRowLabel, endColumnLabel, endRowLabel] = match; // trim off full match at start
+    // Trim off full match at start
+    const [, startColumnLabel, startRowLabel, endColumnLabel, endRowLabel] = match;
 
     const startRowIndex = parseInt(startRowLabel) - 1;
     const endRowIndex = parseInt(endRowLabel) - 1;
@@ -125,12 +151,25 @@ class Spreadsheet {
     return includedLabels;
   }
 
+  /**
+   * Get the name for this spreadsheet.
+   *
+   * @returns {this} Spreadsheet
+   */
   getName() {
     return this.#name;
   }
 
   /**
-   * @returns {Column[]}
+   * Get all column in this spreadsheet, in order.
+   *
+   * Example:
+   *
+   * ```
+   * ["<column-1>", "<column-2>", "<column-3>", "<column-4>", "<column-5>"]
+   * ```
+   *
+   * @returns {Column[]} Columns
    */
   #getColumns() {
     return this.#columns;
@@ -171,7 +210,11 @@ class Spreadsheet {
   }
 
   /**
+   * Injects this spreadsheet into columns brokering upwards-hierarchy callbacks.
+   *
    * @param {Column[]} columns
+   * @returns {this} Spreadsheet
+   * @see {@link Column#setSpreadsheet}
    */
   #setColumns(columns) {
     this.#columns = columns.map((column) => column.setSpreadsheet(this));
@@ -180,8 +223,10 @@ class Spreadsheet {
   }
 
   /**
-   * @param {Workbook} workbook The Workbook instance encapsulating this Spreadsheet
-   * @returns {Spreadsheet} This Spreadsheet instance
+   * Enable upwards-hierarchy callbacks.
+   *
+   * @param {Workbook} workbook Encapsulating workbook
+   * @returns {this} Spreadsheet
    */
   setWorkbook(workbook) {
     if (this.#workbook)
@@ -193,6 +238,11 @@ class Spreadsheet {
     return this;
   }
 
+  /**
+   * Set the name for this spreadsheet.
+   *
+   * @returns {this} Spreadsheet
+   */
   setName(name) {
     this.#name = name;
 
@@ -200,14 +250,12 @@ class Spreadsheet {
   }
 
   /**
-   * @param {Cell[]} cells List-like-vector of cell ranges (e.g. ["A1:B2"])
-   * @returns {Spreadsheet} This Spreadsheet instance
+   * @param {Cell[]} cells The list of all currently selected cells
+   * @returns {this} This spreadsheet
    */
   setSelectedCells(cells) {
     cells.forEach((cell) => {
-      if (!(cell instanceof Cell)) {
-        throw new Error(`Invalid value for cell data type: ${cell}`);
-      }
+      if (!(cell instanceof Cell)) throw new Error(`Invalid value for cell data type: ${cell}`);
     });
 
     this.#selectedCells = cells;
@@ -215,15 +263,29 @@ class Spreadsheet {
     return this;
   }
 
-  /** @returns {HTMLTableElement} A standard <table> element */
+  /**
+   * Lazily load the <table> element for this spreadsheet.
+   *
+   * @returns {HTMLTableElement} A standard <table> element
+   */
   getHTMLTableElement() {
     const htmlTableElement = this.#htmlTableElement;
     return htmlTableElement == null ? this.#createHTMLTableElement() : htmlTableElement;
   }
 
   /**
+   * Lazily load the formula bar <input> element for this spreadsheet.
+   *
+   * @returns {HTMLInputElement} A standard <input> element
+   */
+  getFormulaBarHTMLInputElement() {
+    const formulaBarHTMLInputElement = this.#formulaBarHTMLInputElement;
+    return formulaBarHTMLInputElement == null ? this.createFormulaBarHTMLInputElement() : formulaBarHTMLInputElement;
+  }
+
+  /**
    * @param {HTMLTableElement} htmlTableElement A standard <table> element
-   * @returns {Spreadsheet} This Spreadsheet instance
+   * @returns {this} Spreadsheet
    */
   #setHTMLTableElement(htmlTableElement) {
     if (!(htmlTableElement instanceof HTMLTableElement)) {
@@ -231,6 +293,23 @@ class Spreadsheet {
     }
 
     this.#htmlTableElement = htmlTableElement;
+
+    return this;
+  }
+
+  /**
+   * @param {HTMLInputElement} htmlInputElement A standard <input> element
+   * @returns {this} Spreadsheet
+   */
+  setFormulaBarHTMLInputElement(htmlInputElement) {
+    if (!(htmlInputElement instanceof HTMLInputElement)) {
+      throw new Error(`Invalid value for htmlInputElement: ${htmlInputElement}`);
+    }
+
+    if (this.#formulaBarHTMLInputElement instanceof HTMLInputElement) {
+      this.#formulaBarHTMLInputElement.replaceWith(htmlInputElement);
+    }
+    this.#formulaBarHTMLInputElement = htmlInputElement;
 
     return this;
   }
@@ -245,7 +324,7 @@ class Spreadsheet {
 
     const htmlTableCellElementRowCount = htmlTableCellElementColumnArray[0].length;
 
-    // create header row
+    // Create header row
     const htmlTableRowElement = document.createElement("tr");
     htmlTableRowElement.appendChild(document.createElement("th")); // blank top left corner
     for (let i = 0; i < this.#getColumns().length; i++) {
@@ -258,7 +337,7 @@ class Spreadsheet {
     for (let i = 0; i < htmlTableCellElementRowCount; i++) {
       const htmlTableRowElement = document.createElement("tr");
 
-      // create header column
+      // Create header column
       const htmlTableHeaderElement = document.createElement("th");
       htmlTableHeaderElement.textContent = String(i + 1);
       htmlTableRowElement.appendChild(htmlTableHeaderElement);
@@ -273,29 +352,6 @@ class Spreadsheet {
     this.#setHTMLTableElement(htmlTableElement);
 
     return htmlTableElement;
-  }
-
-  /** @returns {HTMLInputElement} A standard <input> element */
-  getFormulaBarHTMLInputElement() {
-    const formulaBarHTMLInputElement = this.#formulaBarHTMLInputElement;
-    return formulaBarHTMLInputElement == null ? this.createFormulaBarHTMLInputElement() : formulaBarHTMLInputElement;
-  }
-
-  /**
-   * @param {HTMLInputElement} htmlInputElement A standard <input> element
-   * @returns {Spreadsheet} This Spreadsheet instance
-   */
-  setFormulaBarHTMLInputElement(htmlInputElement) {
-    if (!(htmlInputElement instanceof HTMLInputElement)) {
-      throw new Error(`Invalid value for htmlInputElement: ${htmlInputElement}`);
-    }
-
-    if (this.#formulaBarHTMLInputElement instanceof HTMLInputElement) {
-      this.#formulaBarHTMLInputElement.replaceWith(htmlInputElement);
-    }
-    this.#formulaBarHTMLInputElement = htmlInputElement;
-
-    return this;
   }
 
   /** @returns {HTMLInputElement} A standard <input> element */

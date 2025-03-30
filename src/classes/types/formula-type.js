@@ -16,6 +16,8 @@ class FormulaType extends DataType {
    */
   static evaluate(dataType, visited = new Set(), lastVisited = null, cause = null) {
     if (!(visited instanceof Set)) throw new Error(`Parameter visited must be a ${Set.name}`);
+    if (lastVisited && !(lastVisited instanceof FormulaType)) throw new Error();
+    if (cause && !(cause instanceof Cell)) throw new Error();
 
     if (visited.has(dataType)) {
       const dependencyGraph = dataType.getCell().getColumn().getSpreadsheet().getWorkbook().getDependencyGraph();
@@ -25,8 +27,6 @@ class FormulaType extends DataType {
     }
 
     if (lastVisited && cause) {
-      if (!(lastVisited instanceof FormulaType)) throw new Error();
-
       const dependencyGraph = dataType.getCell().getColumn().getSpreadsheet().getWorkbook().getDependencyGraph();
       dependencyGraph.addDependency(lastVisited.getCell(), dataType.getCell(), cause);
     }

@@ -1,4 +1,3 @@
-- Check error messages, jsdoc, and this.constructor style references
-- Copy pasta Lewis's code to my get.*Element() methods
 - Fix issues with date data type parse() method
 - Consider clearing DependencyGraph lazily instead of synchronously
+- Fix double click re-selects cell, it should select all text content

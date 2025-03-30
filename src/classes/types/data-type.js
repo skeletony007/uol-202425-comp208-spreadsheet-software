@@ -48,8 +48,10 @@ class DataType {
   }
 
   /**
-   * @param {Cell} cell The Cell instance encapsulating this DataType
-   * @returns {DataType} This DataType instance
+   * Enable upwards-hierarchy callbacks.
+   *
+   * @param {Cell} cell encapsulating cell
+   * @returns {this} data type
    */
   setCell(cell) {
     if (this.#cell) throw new Error(`${this.constructor.name} instances can only be assigned a ${Cell.name} once`);
@@ -80,7 +82,7 @@ class DataType {
 
   /**
    * @param {string} value The value to be tested
-   * @returns {Boolean} True if value can be this data type, false otherwise
+   * @returns {boolean} True if value can be this data type, false otherwise
    */
   static test(value) {
     if (this === DataType) throw new Error(`Cannot call ${this.test.name} on abstract class ${this.name}`);
@@ -90,7 +92,7 @@ class DataType {
 
   /**
    * @param {string} value The value to be transformed
-   * @returns {DataType} The transformed value in this data type
+   * @returns {this} The transformed value in this data type
    */
   static parse(value) {
     if (this === DataType) throw new Error(`Cannot call ${this.parse.name} on abstract class ${this.name}`);

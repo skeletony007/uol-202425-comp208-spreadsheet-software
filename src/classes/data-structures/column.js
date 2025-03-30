@@ -1,8 +1,12 @@
 class Column {
   /**
-   * NOT ENFORCED, used as a guess for sorting.
-   * The user can select what type of data they meant to enter.
-   * bestFitType cannot be formula data type
+   * Used as a guess for sorting/comparison.
+   *
+   * NOT ENFORCED.
+   *
+   * @type {DataType}
+   * @see {@link Column#setBestFitType}
+   * @see {@link Column#getBestFitType}
    */
   #bestFitType;
 
@@ -11,7 +15,7 @@ class Column {
 
   /**
    * @param {Cell[]} cells
-   * @param {DataType} bestFitType Overall column data type
+   * @param {DataType} bestFitType Overall column data type for sorting/comparison
    */
   constructor(cells = [], bestFitType = TextType) {
     this.setCells(cells);
@@ -23,7 +27,15 @@ class Column {
   }
 
   /**
-   * @returns {Cell[]}
+   * Get all cells in this column, in order.
+   *
+   * Example:
+   *
+   * ```
+   * ["<cell-1>", "<cell-2>", "<cell-3>", "<cell-4>", "<cell-5>"]
+   * ```
+   *
+   * @returns {Cell[]} Cells
    */
   getCells() {
     return this.#cells;
@@ -39,13 +51,22 @@ class Column {
   }
 
   /**
-   * @param {string} label Microsoft Excel-like column address (e.g. EASY)
-   * @returns {Cell}
+   * Get a cell using a Microsoft Excel-like row label (e.g. "1"). Labels start
+   * from 1 (not 0), decimal, base 10.
+   *
+   * @param {string} label Row label
+   * @returns {Cell} Specified cell
    */
   getCellByLabel(label) {
     return this.getCells()[parseInt(label) - 1];
   }
 
+  /**
+   * Finds compatible types common between column cells
+   *
+   * @returns {DataType[]}
+   * @see {@link Cell#getCompatibleTypes}
+   */
   getCompatibleTypes() {
     return this.getCells()
       .map((cell) => cell.getCompatibleTypes())
@@ -53,12 +74,22 @@ class Column {
       .filter((dataType) => !(dataType == NullType || dataType == FormulaType));
   }
 
+  /**
+   * Specify the type of data in this column
+   *
+   * - Cannot be null data type.
+   * - Cannot be formula data type.
+   *
+   * @param {DataType} dataType Best fit data type
+   * @returns {this} Column
+   * @see {@link Column#getCompatibleTypes}
+   */
   setBestFitType(dataType) {
     if (dataType == NullType) {
-      throw new Error("Best fit type should not be null data type");
+      throw new Error("Best fit type cannot be null data type");
     }
     if (dataType == FormulaType) {
-      throw new Error("Best fit type should not be formula data type");
+      throw new Error("Best fit type cannot be formula data type");
     }
 
     if (!this.getCompatibleTypes().includes(dataType)) {
@@ -71,7 +102,11 @@ class Column {
   }
 
   /**
+   * Injects this column into cells brokering upwards-hierarchy callbacks.
+   *
    * @param {Cell[]} cells
+   * @returns {this} Column
+   * @see {@link Cell#setColumn}
    */
   setCells(cells) {
     this.#cells = cells.map((cell) => cell.setColumn(this));
@@ -80,13 +115,14 @@ class Column {
   }
 
   /**
-   * @param {Spreadsheet} spreadsheet The Spreadsheet instance encapsulating this Column
-   * @returns {Column} This Column instance
+   * Enable upwards-hierarchy callbacks.
+   *
+   * @param {Spreadsheet} spreadsheet Encapsulating spreadsheet
+   * @returns {this} Column
    */
   setSpreadsheet(spreadsheet) {
-    if (this.#spreadsheet)
-      throw new Error(`${this.constructor.name} instances can only be assigned a ${Spreadsheet.name} once`);
-    if (!(spreadsheet instanceof Spreadsheet)) throw new Error(`Invalid ${Spreadsheet.name}`);
+    if (this.#spreadsheet) throw new Error("Columns can only be assigned a spreadsheet once");
+    if (!(spreadsheet instanceof Spreadsheet)) throw new Error("Invalid spreadsheet");
 
     this.#spreadsheet = spreadsheet;
 

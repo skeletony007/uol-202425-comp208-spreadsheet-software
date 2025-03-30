@@ -22,6 +22,7 @@ class DependencyGraph {
   #causesBySource = new Map();
 
   /**
+   * @param {any} cause
    * @returns {any[]} sources
    */
   #getSourcesByCause(cause) {
@@ -30,6 +31,7 @@ class DependencyGraph {
   }
 
   /**
+   * @param {any} source
    * @returns {Set<any>} causes
    */
   #getCausesBySource(source) {
@@ -40,6 +42,7 @@ class DependencyGraph {
   /**
    * @param {any} cause
    * @param {any} source
+   * @returns {this}
    */
   #addSourceByCause(cause, source) {
     this.#getSourcesByCause(cause).push(source);

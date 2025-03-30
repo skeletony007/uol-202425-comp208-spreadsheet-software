@@ -19,11 +19,13 @@ class Workbook {
   }
 
   /**
-   * Side effect: Injects this Workbook instance into all spreadsheets brokering
-   * spreadsheet-to-spreadsheet communication.
+   * Sets new spreadsheets for this workbook
+   *
+   * Injects this cell into data types brokering upwards-hierarchy callbacks.
    *
    * @param {Spreadsheet[]} spreadsheets New spreadsheets
-   * @returns {Workbook} This Workbook instance
+   * @returns {Workbook} Workbook
+   * @see {@link Spreadsheet#setWorkbook}
    */
   setSpreadsheets(spreadsheets) {
     this.#spreadsheets = spreadsheets.map((spreadsheet) => spreadsheet.setWorkbook(this));
