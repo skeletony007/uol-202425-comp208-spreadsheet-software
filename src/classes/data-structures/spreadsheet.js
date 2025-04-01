@@ -133,17 +133,18 @@ class Spreadsheet {
     }
     // Trim off full match at start
     const [, startColumnLabel, startRowLabel, endColumnLabel, endRowLabel] = match;
-
-    const startRowIndex = parseInt(startRowLabel) - 1;
-    const endRowIndex = parseInt(endRowLabel) - 1;
+    
+    const startRowIndex = Math.min(parseInt(startRowLabel), parseInt(endRowLabel)) - 1;
+    const endRowIndex = Math.max(parseInt(startRowLabel), parseInt(endRowLabel)) - 1;
     const startColumnIndex = Spreadsheet.getColumnIndexByLabel(startColumnLabel);
     const endColumnIndex = Spreadsheet.getColumnIndexByLabel(endColumnLabel);
 
-    const includedLabels = Array((endRowIndex - startRowIndex + 1) * (endColumnIndex - startColumnIndex + 1));
+    //const includedLabels = Array((endRowIndex - startRowIndex + 1) * (endColumnIndex - startColumnIndex + 1));
+    const includedLabels = []
     let i = 0;
     for (let column = startColumnIndex; column <= endColumnIndex; column++) {
       for (let row = startRowIndex; row <= endRowIndex; row++) {
-        includedLabels[i] = `${Spreadsheet.getColumnLabelByIndex(column)}${row + 1}`;
+        includedLabels.push(`${Spreadsheet.getColumnLabelByIndex(column)}${row + 1}`);
         i++;
       }
     }

@@ -39,6 +39,7 @@ td {
 
 th {
     background-color: #f4f4f4;
+    user-select: none;
 }
 
 td:focus {
