@@ -45,3 +45,6 @@ td:focus {
     outline: 2px solid blue;
 }
 
+.selected-cell {
+    background-color: rgba(100, 150, 255, 0.3);
+}

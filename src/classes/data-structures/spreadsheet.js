@@ -254,12 +254,17 @@ class Spreadsheet {
    * @returns {this} This spreadsheet
    */
   setSelectedCells(cells) {
+    this.#selectedCells.forEach((cell) => {
+      cell.getHTMLTableCellElement().classList.remove("selected-cell");
+    })
+
     cells.forEach((cell) => {
       if (!(cell instanceof Cell)) throw new Error(`Invalid value for cell data type: ${cell}`);
+
+      cell.getHTMLTableCellElement().classList.add("selected-cell")
     });
 
     this.#selectedCells = cells;
-
     return this;
   }
 
