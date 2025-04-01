@@ -403,7 +403,7 @@ class Spreadsheet {
       }
       //Selection to right of original click
       else if (selectX < selectEndX) {
-        let selectedCellLabels = Spreadsheet.getCellLabelsInRange(`${startCellElement}:${endCellElement}`);
+        let selectedCellLabels = Spreadsheet.getCellLabelsInRange(`${startCellLabel}:${endCellLabel}`);
         for (const label of selectedCellLabels) {
           selectedCells.push(this.getCellByLabel(label));
         }
