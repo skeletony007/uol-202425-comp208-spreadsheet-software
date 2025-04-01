@@ -349,6 +349,68 @@ class Spreadsheet {
       htmlTableElement.appendChild(htmlTableRowElement);
     }
 
+    var selectX = 0;
+    var selectY = 0;
+    var selectEndX = 0;
+    var selectEndY = 0;
+    //Click drag to select listeners
+    //Drag select listeners
+    htmlTableElement.addEventListener("mousedown", (event) => {
+      selectX = event.clientX;
+      selectY = event.clientY;
+    });
+
+    htmlTableElement.addEventListener("mouseup", (event) => {
+      const getCellLabel = (cell) => {
+        const column = cell.getColumn();
+        const spreadsheet = column.getSpreadsheet();
+        const columnIndex = spreadsheet.#getColumns().indexOf(column);
+        const columnLabel = Spreadsheet.getColumnLabelByIndex(columnIndex);
+        const rowIndex = column.getCells().indexOf(cell);
+        return `${columnLabel}${rowIndex + 1}`;
+      };
+
+      selectEndX = event.clientX;
+      selectEndY = event.clientY;
+
+      var startCellElement = document.elementFromPoint(selectX, selectY);
+      var endCellElement = document.elementFromPoint(selectEndX, selectEndY);
+      let startCellInstance = startCellElement.cellInstance;
+      let endCellInstance = endCellElement.cellInstance;
+      let startCellLabel = getCellLabel(startCellInstance);
+      let endCellLabel = getCellLabel(endCellInstance);
+
+      let selectedCells = [];
+
+      //console.log(startCellElement, " X: ",selectX, " Y:" ,selectY, "\n",endCellElement, " X: ",selectEndX, " Y: ",selectEndY);
+      //No matter the direction of selection, the first cell is the top left and last cell is bottom right.
+      //Console log is for debug. For some reason Y increases down the page, not sure if it is an error in my
+      //implementation or not but it works for now.
+
+      //Click just one cell (Not necessary just here for debug purposes)
+      if (selectX === selectEndX && selectY === selectEndY) {
+        this.setSelectedCells([startCellInstance]);
+        this.#formulaBarHTMLInputElement.value = startCellLabel;
+        return;
+      }
+      // Selection to left of original click
+      else if (selectX > selectEndX) {
+        let selectedCellLabels = Spreadsheet.getCellLabelsInRange(`${endCellLabel}:${startCellLabel}`);
+        for (const label of selectedCellLabels) {
+          selectedCells.push(this.getCellByLabel(label));
+        }
+        this.#formulaBarHTMLInputElement.value = `${startCellLabel}:${endCellLabel}`;
+      }
+      //Selection to right of original click
+      else if (selectX < selectEndX) {
+        let selectedCellLabels = Spreadsheet.getCellLabelsInRange(`${startCellElement}:${endCellElement}`);
+        for (const label of selectedCellLabels) {
+          selectedCells.push(this.getCellByLabel(label));
+        }
+        this.#formulaBarHTMLInputElement.value = `${startCellLabel}:${endCellLabel}`;
+      }
+      this.setSelectedCells(selectedCells);
+    });
     this.#setHTMLTableElement(htmlTableElement);
 
     return htmlTableElement;

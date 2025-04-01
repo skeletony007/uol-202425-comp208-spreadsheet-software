@@ -281,6 +281,7 @@ class Cell {
   /** @returns {HTMLTableCellElement} A standard <td> element */
   #createHTMLTableCellElement() {
     const htmlTableCellElement = document.createElement("td");
+    htmlTableCellElement.cellInstance = this;
 
     Object.assign(htmlTableCellElement, Cell.style.htmlTableCellElement);
 
