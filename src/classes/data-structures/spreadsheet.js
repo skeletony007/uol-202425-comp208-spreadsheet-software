@@ -380,6 +380,14 @@ class Spreadsheet {
 
       var startCellElement = document.elementFromPoint(selectX, selectY);
       var endCellElement = document.elementFromPoint(selectEndX, selectEndY);
+
+      if (
+        !(startCellElement instanceof HTMLTableCellElement && startCellElement.cellInstance) ||
+        !(endCellElement instanceof HTMLTableCellElement && endCellElement.cellInstance)
+      ) {
+        return;
+      }
+
       let startCellInstance = startCellElement.cellInstance;
       let endCellInstance = endCellElement.cellInstance;
       let startCellLabel = getCellLabel(startCellInstance);
