@@ -133,14 +133,14 @@ class Spreadsheet {
     }
     // Trim off full match at start
     const [, startColumnLabel, startRowLabel, endColumnLabel, endRowLabel] = match;
-    
+
     const startRowIndex = Math.min(parseInt(startRowLabel), parseInt(endRowLabel)) - 1;
     const endRowIndex = Math.max(parseInt(startRowLabel), parseInt(endRowLabel)) - 1;
     const startColumnIndex = Spreadsheet.getColumnIndexByLabel(startColumnLabel);
     const endColumnIndex = Spreadsheet.getColumnIndexByLabel(endColumnLabel);
 
     //const includedLabels = Array((endRowIndex - startRowIndex + 1) * (endColumnIndex - startColumnIndex + 1));
-    const includedLabels = []
+    const includedLabels = [];
     let i = 0;
     for (let column = startColumnIndex; column <= endColumnIndex; column++) {
       for (let row = startRowIndex; row <= endRowIndex; row++) {
@@ -257,12 +257,12 @@ class Spreadsheet {
   setSelectedCells(cells) {
     this.#selectedCells.forEach((cell) => {
       cell.getHTMLTableCellElement().classList.remove("selected-cell");
-    })
+    });
 
     cells.forEach((cell) => {
       if (!(cell instanceof Cell)) throw new Error(`Invalid value for cell data type: ${cell}`);
 
-      cell.getHTMLTableCellElement().classList.add("selected-cell")
+      cell.getHTMLTableCellElement().classList.add("selected-cell");
     });
 
     this.#selectedCells = cells;
