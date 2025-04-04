@@ -7,7 +7,9 @@ class Cell {
 
   /** Special styles applied dynamically (unlike traditional `styles.css`). */
   static style = {
-    htmlTableCellElement: {},
+    htmlTableCellElement: {
+      userSelect: "none",
+    },
 
     htmlTableCellElementBold: {
       fontWeight: "bold",
@@ -283,7 +285,7 @@ class Cell {
     const htmlTableCellElement = document.createElement("td");
     htmlTableCellElement.cellInstance = this;
 
-    Object.assign(htmlTableCellElement, Cell.style.htmlTableCellElement);
+    Object.assign(htmlTableCellElement.style, Cell.style.htmlTableCellElement);
 
     htmlTableCellElement.contentEditable = false;
 
