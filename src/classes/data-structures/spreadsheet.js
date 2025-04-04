@@ -1,4 +1,11 @@
 class Spreadsheet {
+  /** Special styles applied dynamically (unlike traditional `styles.css`). */
+  static style = {
+    htmlTableElement: {
+      userSelect: "none",
+    },
+  };
+
   /**
    * Used as a name label in the workbook.
    *
@@ -323,6 +330,8 @@ class Spreadsheet {
   /** @returns {HTMLTableElement} A standard HTML <table> element */
   #createHTMLTableElement() {
     const htmlTableElement = document.createElement("table");
+
+    Object.assign(htmlTableElement.style, Spreadsheet.style.htmlTableElement);
 
     const htmlTableCellElementColumnArray = this.#getColumns().map((column) =>
       column.getCells().map((cell) => cell.getHTMLTableCellElement()),
