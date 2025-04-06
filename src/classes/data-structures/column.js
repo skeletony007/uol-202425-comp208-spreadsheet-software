@@ -13,6 +13,8 @@ class Column {
   #cells = [];
   #spreadsheet;
 
+  #cellIndexByCell = new Map();
+
   /**
    * @param {Cell[]} cells
    * @param {DataType} bestFitType Overall column data type for sorting/comparison
@@ -59,6 +61,13 @@ class Column {
    */
   getCellByLabel(label) {
     return this.getCells()[parseInt(label) - 1];
+  }
+
+  /**
+   * @returns {Map<Cell, number>} cellIndexByCell
+   */
+  getCellIndexByCell() {
+    return this.#cellIndexByCell;
   }
 
   /**
@@ -109,7 +118,12 @@ class Column {
    * @see {@link Cell#setColumn}
    */
   setCells(cells) {
-    this.#cells = cells.map((cell) => cell.setColumn(this));
+    for (let i = 0; i < cells.length; i++) {
+      const cell = cells[i];
+      this.#setCellIndexByCell(this.getCellIndexByCell().set(cell, i));
+      cell.setColumn(this);
+    }
+    this.#cells = cells;
 
     return this;
   }
@@ -125,6 +139,17 @@ class Column {
     if (!(spreadsheet instanceof Spreadsheet)) throw new Error("Invalid spreadsheet");
 
     this.#spreadsheet = spreadsheet;
+
+    return this;
+  }
+
+  /**
+   * @param {Map<Cell, number>} cellIndexByCell
+   * @returns {this} This column
+   */
+  #setCellIndexByCell(cellIndexByCell) {
+    if (!(cellIndexByCell instanceof Map)) throw Error("Parameter must be a map");
+    this.#cellIndexByCell = cellIndexByCell;
 
     return this;
   }
