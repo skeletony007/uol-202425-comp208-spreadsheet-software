@@ -24,9 +24,13 @@ class Spreadsheet {
    * @see {@link Spreadsheet#getSelectedCells}
    */
   #selectedCells = [];
+  #selectedCellsRange;
 
   #htmlTableElement;
   #formulaBarHTMLInputElement;
+  #selectionBarHTMLInputElement;
+
+  #columnIndexByColumn = new Map();
 
   static columnIndexByLabel = new Map(); // shared cache column index by label populated as they are found
   static columnLabelByIndex = new Map(); // shared cache column label by index populated as they are found
@@ -225,9 +229,21 @@ class Spreadsheet {
    * @see {@link Column#setSpreadsheet}
    */
   #setColumns(columns) {
-    this.#columns = columns.map((column) => column.setSpreadsheet(this));
+    for (let i = 0; i < columns.length; i++) {
+      const column = columns[i];
+      this.#setColumnIndexByColumn(this.getColumnIndexByColumn().set(column, i));
+      column.setSpreadsheet(this);
+    }
+    this.#columns = columns;
 
     return this;
+  }
+
+  /**
+   * @param {Map<Column, number>} columnIndexByColumn
+   */
+  getColumnIndexByColumn() {
+    return this.#columnIndexByColumn;
   }
 
   /**
@@ -259,9 +275,12 @@ class Spreadsheet {
 
   /**
    * @param {Cell[]} cells The list of all currently selected cells
+   * @param {string} range Cell range
    * @returns {this} This spreadsheet
    */
-  setSelectedCells(cells) {
+  setSelectedCells(cells, range = "") {
+    this.#setSelectedCellsRange(range);
+
     this.#selectedCells.forEach((cell) => {
       cell.getHTMLTableCellElement().classList.remove("selected-cell");
     });
@@ -273,6 +292,72 @@ class Spreadsheet {
     });
 
     this.#selectedCells = cells;
+    return this;
+  }
+
+  /**
+   * WARNING: Does not atually set the cells as selected. This ONLY updates the cache.
+   *
+   * A range e.g. "A1:B2" where "A1" labels the start of the range
+   * and "B2" labels the end.
+   *
+   * @param {string} range Cell range
+   * @returns {this} Spreadsheet
+   */
+  #setSelectedCellsRange(range) {
+    this.#selectedCellsRange = range;
+    return this;
+  }
+
+  /**
+   * A range e.g. "A1:B2" where "A1" labels the start of the range
+   * and "B2" labels the end.
+   *
+   * @returns {string} range Cell range
+   */
+  #getSelectedCellsRange() {
+    return this.#selectedCellsRange;
+  }
+
+  /**
+   * Call this when an input field in the UI is used for this cell.
+   *
+   * 1. Guesses the best fit data type using [data type ranks]({@link DataType.getRank});
+   * 2. Renders cell with new data parsed from UI input text.
+   *
+   * @param {string} text Text content input into cell
+   * @returns Spreadsheet
+   */
+  #inputSelection(labelRange) {
+    this.setSelectedCells(
+      Spreadsheet.getCellLabelsInRange(labelRange).map((label) => this.getCellByLabel(label)),
+      labelRange,
+    );
+    this.#renderSelectionBar();
+
+    return this;
+  }
+
+  /**
+   * Render the selection bar for with this spreadsheet.
+   *
+   * @returns {this} Spreadsheet
+   */
+  #renderSelectionBar() {
+    const htmlInputElement = this.getSelectionBarHTMLInputElement();
+    htmlInputElement.value = this.#getSelectedCellsRange();
+
+    return this;
+  }
+
+  /**
+   * @param {Map<Column, number>} columnIndexByColumn
+   * @returns {this} This spreadsheet
+   */
+  #setColumnIndexByColumn(columnIndexByColumn) {
+    if (!(columnIndexByColumn instanceof Map)) throw Error("Parameter must be a map");
+    this.#columnIndexByColumn = columnIndexByColumn;
+
     return this;
   }
 
@@ -294,6 +379,18 @@ class Spreadsheet {
   getFormulaBarHTMLInputElement() {
     const formulaBarHTMLInputElement = this.#formulaBarHTMLInputElement;
     return formulaBarHTMLInputElement == null ? this.createFormulaBarHTMLInputElement() : formulaBarHTMLInputElement;
+  }
+
+  /**
+   * Lazily load the selection bar <input> element for this spreadsheet.
+   *
+   * @returns {HTMLInputElement} A standard <input> element
+   */
+  getSelectionBarHTMLInputElement() {
+    const selectionBarHTMLInputElement = this.#selectionBarHTMLInputElement;
+    return selectionBarHTMLInputElement == null
+      ? this.createSelectionBarHTMLInputElement()
+      : selectionBarHTMLInputElement;
   }
 
   /**
@@ -323,6 +420,24 @@ class Spreadsheet {
       this.#formulaBarHTMLInputElement.replaceWith(htmlInputElement);
     }
     this.#formulaBarHTMLInputElement = htmlInputElement;
+
+    return this;
+  }
+
+  /**
+   * @param {HTMLInputElement} htmlInputElement A standard <input> element
+   * @returns {this} Spreadsheet
+   */
+  setSelectionBarHTMLInputElement(htmlInputElement) {
+    if (!(htmlInputElement instanceof HTMLInputElement)) {
+      throw new Error(`Invalid value for htmlInputElement: ${htmlInputElement}`);
+    }
+
+    if (this.#selectionBarHTMLInputElement instanceof HTMLInputElement) {
+      this.#selectionBarHTMLInputElement.replaceWith(htmlInputElement);
+    } else {
+      this.#selectionBarHTMLInputElement = htmlInputElement;
+    }
 
     return this;
   }
@@ -376,20 +491,24 @@ class Spreadsheet {
     });
 
     htmlTableElement.addEventListener("mouseup", (event) => {
+      /**
+       * @param {Cell} cell
+       * @returns {string} Cell label
+       */
       const getCellLabel = (cell) => {
         const column = cell.getColumn();
         const spreadsheet = column.getSpreadsheet();
-        const columnIndex = spreadsheet.#getColumns().indexOf(column);
+        const columnIndex = spreadsheet.getColumnIndexByColumn().get(column);
         const columnLabel = Spreadsheet.getColumnLabelByIndex(columnIndex);
-        const rowIndex = column.getCells().indexOf(cell);
+        const rowIndex = column.getCellIndexByCell().get(cell);
         return `${columnLabel}${rowIndex + 1}`;
       };
 
       selectEndX = event.clientX;
       selectEndY = event.clientY;
 
-      var startCellElement = document.elementFromPoint(selectX, selectY);
-      var endCellElement = document.elementFromPoint(selectEndX, selectEndY);
+      const startCellElement = document.elementFromPoint(selectX, selectY);
+      const endCellElement = document.elementFromPoint(selectEndX, selectEndY);
 
       if (
         !(startCellElement instanceof HTMLTableCellElement && startCellElement.cellInstance) ||
@@ -398,43 +517,25 @@ class Spreadsheet {
         return;
       }
 
-      let startCellInstance = startCellElement.cellInstance;
-      let endCellInstance = endCellElement.cellInstance;
-      let startCellLabel = getCellLabel(startCellInstance);
-      let endCellLabel = getCellLabel(endCellInstance);
-
-      let selectedCells = [];
+      const startCellInstance = startCellElement.cellInstance;
+      const endCellInstance = endCellElement.cellInstance;
+      const startCellLabel = getCellLabel(startCellInstance);
+      const endCellLabel = getCellLabel(endCellInstance);
 
       //console.log(startCellElement, " X: ",selectX, " Y:" ,selectY, "\n",endCellElement, " X: ",selectEndX, " Y: ",selectEndY);
       //No matter the direction of selection, the first cell is the top left and last cell is bottom right.
       //Console log is for debug. For some reason Y increases down the page, not sure if it is an error in my
       //implementation or not but it works for now.
 
-      //Click just one cell (Not necessary just here for debug purposes)
-      if (selectX === selectEndX && selectY === selectEndY) {
-        this.setSelectedCells([startCellInstance]);
-        this.#formulaBarHTMLInputElement.value = startCellLabel;
-        return;
-      }
       // Selection to left of original click
-      else if (selectX > selectEndX) {
-        let selectedCellLabels = Spreadsheet.getCellLabelsInRange(`${endCellLabel}:${startCellLabel}`);
-        for (const label of selectedCellLabels) {
-          selectedCells.push(this.getCellByLabel(label));
-        }
-        this.#formulaBarHTMLInputElement.value = `${startCellLabel}:${endCellLabel}`;
+      if (selectX > selectEndX) {
+        this.#inputSelection(`${endCellLabel}:${startCellLabel}`);
       }
       //Selection to right of original click
-      else if (selectX < selectEndX) {
-        let selectedCellLabels = Spreadsheet.getCellLabelsInRange(`${startCellLabel}:${endCellLabel}`);
-        for (const label of selectedCellLabels) {
-          selectedCells.push(this.getCellByLabel(label));
-        }
-        this.#formulaBarHTMLInputElement.value = `${startCellLabel}:${endCellLabel}`;
+      else {
+        this.#inputSelection(`${startCellLabel}:${endCellLabel}`);
       }
-      this.setSelectedCells(selectedCells);
     });
-    this.#setHTMLTableElement(htmlTableElement);
 
     return htmlTableElement;
   }
@@ -447,12 +548,24 @@ class Spreadsheet {
     htmlInputElement.value = "";
     htmlInputElement.placeholder = "Select a cell to enter a formula";
 
-    htmlInputElement.addEventListener("blur", () => {});
+    this.setFormulaBarHTMLInputElement(htmlInputElement);
+
+    return htmlInputElement;
+  }
+
+  /** @returns {HTMLInputElement} A standard <input> element */
+  createSelectionBarHTMLInputElement() {
+    const htmlInputElement = document.createElement("input");
+
+    htmlInputElement.type = "text"; // not the data type from this code! (all cell input looks like text)
+    htmlInputElement.value = "";
+
+    htmlInputElement.addEventListener("blur", () => this.#inputSelection(htmlInputElement.value));
     htmlInputElement.addEventListener("keydown", (e) => {
       if (e.key === "Enter") htmlInputElement.blur();
     });
 
-    this.setFormulaBarHTMLInputElement(htmlInputElement);
+    this.setSelectionBarHTMLInputElement(htmlInputElement);
 
     return htmlInputElement;
   }
