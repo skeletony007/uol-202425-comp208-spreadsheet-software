@@ -64,19 +64,17 @@ class FormulaType extends DataType {
     if (minMatch) {
       const labels = Spreadsheet.getCellLabelsInRange(`${minMatch[1]}:${minMatch[2]}`);
       const values = FormulaType.getNumericValuesFromLabels(labels, spreadsheet, dataType, visited, dataType.getCell());
+
+      if (values.length === 0 ) return "0";
       return Math.min(...values);
     }
 
     const maxMatch = formulaTypeValue.match(/^=MAX\(([A-Z]+\d+):([A-Z]+\d+)\)$/);
     if (maxMatch) {
       const labels = Spreadsheet.getCellLabelsInRange(`${maxMatch[1]}:${maxMatch[2]}`);
-      const values = FormulaType.getNumericValuesFromLabels(
-        labels,
-        spreadsheet,
-        dataType,
-        new Set(visited).add(dataType),
-        dataType.getCell(),
-      );
+      const values = FormulaType.getNumericValuesFromLabels(labels, spreadsheet, dataType, visited, dataType.getCell());
+
+      if (values.length === 0 ) return "0";
       return Math.max(...values);
     }
 
