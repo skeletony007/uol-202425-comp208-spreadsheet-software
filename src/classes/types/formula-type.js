@@ -42,7 +42,7 @@ class FormulaType extends DataType {
       const range = `${sumMatch[1]}:${sumMatch[2]}`;
 
       const labels = Spreadsheet.getCellLabelsInRange(range);
-      const values = FormulaType.getNumericValuesFromLabels(labels, spreadsheet, dataType, visited, cause);
+      const values = FormulaType.getNumericValuesFromLabels(labels, spreadsheet, dataType, visited, dataType.getCell());
 
       const total = values.reduce((sum, val) => sum + val, 0);
       return total;
@@ -54,11 +54,30 @@ class FormulaType extends DataType {
       const range = `${averageMatch[1]}:${averageMatch[2]}`;
 
       const labels = Spreadsheet.getCellLabelsInRange(range);
-      const values = FormulaType.getNumericValuesFromLabels(labels, spreadsheet, dataType, visited, cause);
-
+      const values = FormulaType.getNumericValuesFromLabels(labels, spreadsheet, dataType, visited, dataType.getCell());
       const total = values.reduce((sum, val) => sum + val, 0);
       const average = total / values.length;
       return average.toFixed(4);
+    }
+
+    const minMatch = formulaTypeValue.match(/^=MIN\(([A-Z]+\d+):([A-Z]+\d+)\)$/);
+    if (minMatch) {
+      const labels = Spreadsheet.getCellLabelsInRange(`${minMatch[1]}:${minMatch[2]}`);
+      const values = FormulaType.getNumericValuesFromLabels(labels, spreadsheet, dataType, visited, dataType.getCell());
+      return Math.min(...values);
+    }
+
+    const maxMatch = formulaTypeValue.match(/^=MAX\(([A-Z]+\d+):([A-Z]+\d+)\)$/);
+    if (maxMatch) {
+      const labels = Spreadsheet.getCellLabelsInRange(`${maxMatch[1]}:${maxMatch[2]}`);
+      const values = FormulaType.getNumericValuesFromLabels(
+        labels,
+        spreadsheet,
+        dataType,
+        new Set(visited).add(dataType),
+        dataType.getCell(),
+      );
+      return Math.max(...values);
     }
 
     const match = formulaTypeValue.match(/^=([A-Z]+)(\d+)$/); // Formula is a single-cell reference (e.g. "E4")
@@ -75,23 +94,23 @@ class FormulaType extends DataType {
 
   static getNumericValuesFromLabels(labels, spreadsheet, dataType, visited, cause = null) {
     const values = [];
-  
+
     for (const label of labels) {
       const refCell = spreadsheet.getCellByLabel(label);
       const refCellData = refCell.getData();
-  
+
       const value = FormulaType.evaluate(
         refCellData,
         new Set(visited).add(dataType),
         dataType,
         cause ? cause : dataType.getCell(),
       );
-  
+
       if (NumberType.test(value)) {
         values.push(Number(value));
       }
     }
-  
+
     return values;
   }
 }
