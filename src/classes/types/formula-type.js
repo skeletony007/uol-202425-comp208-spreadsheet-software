@@ -38,24 +38,27 @@ class FormulaType extends DataType {
 
     const sumMatch = formulaTypeValue.match(/^=SUM\(([A-Z]+\d+):([A-Z]+\d+)\)$/);
     if (sumMatch) {
+      const spreadsheet = dataType.getCell().getColumn().getSpreadsheet();
       const range = `${sumMatch[1]}:${sumMatch[2]}`;
+
       const labels = Spreadsheet.getCellLabelsInRange(range);
+      const values = FormulaType.getNumericValuesFromLabels(labels, spreadsheet, dataType, visited, cause);
 
-      let total = 0;
-      for (const label of labels) {
-        const refCell = spreadsheet.getCellByLabel(label);
-        const refCellData = refCell.getData();
+      const total = values.reduce((sum, val) => sum + val, 0);
+      return total;
+    }
 
-        const value = FormulaType.evaluate(
-          refCellData,
-          new Set(visited).add(dataType),
-          dataType,
-          cause ? cause : dataType.getCell(),
-        );
+    const averageMatch = formulaTypeValue.match(/^=AVERAGE\(([A-Z]+\d+):([A-Z]+\d+)\)$/);
+    if (averageMatch) {
+      const spreadsheet = dataType.getCell().getColumn().getSpreadsheet();
+      const range = `${averageMatch[1]}:${averageMatch[2]}`;
 
-        total += NumberType.test(value) ? Number(value) : 0;
-      }
-      return String(total);
+      const labels = Spreadsheet.getCellLabelsInRange(range);
+      const values = FormulaType.getNumericValuesFromLabels(labels, spreadsheet, dataType, visited, cause);
+
+      const total = values.reduce((sum, val) => sum + val, 0);
+      const average = total / values.length;
+      return average.toFixed(4);
     }
 
     const match = formulaTypeValue.match(/^=([A-Z]+)(\d+)$/); // Formula is a single-cell reference (e.g. "E4")
@@ -68,5 +71,27 @@ class FormulaType extends DataType {
       );
 
     throw new Error(`Could not evaluate formula: ${formulaTypeValue}`);
+  }
+
+  static getNumericValuesFromLabels(labels, spreadsheet, dataType, visited, cause = null) {
+    const values = [];
+  
+    for (const label of labels) {
+      const refCell = spreadsheet.getCellByLabel(label);
+      const refCellData = refCell.getData();
+  
+      const value = FormulaType.evaluate(
+        refCellData,
+        new Set(visited).add(dataType),
+        dataType,
+        cause ? cause : dataType.getCell(),
+      );
+  
+      if (NumberType.test(value)) {
+        values.push(Number(value));
+      }
+    }
+  
+    return values;
   }
 }
