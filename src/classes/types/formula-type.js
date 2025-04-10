@@ -57,6 +57,8 @@ class FormulaType extends DataType {
       const values = FormulaType.getNumericValuesFromLabels(labels, spreadsheet, dataType, visited, dataType.getCell());
       const total = values.reduce((sum, val) => sum + val, 0);
       const average = total / values.length;
+
+      if (values.length === 0 ) return "0";
       return average.toFixed(4);
     }
 
