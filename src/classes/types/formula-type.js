@@ -59,7 +59,7 @@ class FormulaType extends DataType {
       const average = total / values.length;
 
       if (values.length === 0 ) return "0";
-      return average.toFixed(4);
+      return Number(average.toFixed(4));
     }
 
     const minMatch = formulaTypeValue.match(/^=MIN\(([A-Z]+\d+):([A-Z]+\d+)\)$/);
