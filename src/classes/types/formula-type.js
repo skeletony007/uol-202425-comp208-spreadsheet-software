@@ -58,7 +58,7 @@ class FormulaType extends DataType {
       const total = values.reduce((sum, val) => sum + val, 0);
       const average = total / values.length;
 
-      if (values.length === 0 ) return "0";
+      if (values.length === 0) return "0";
       return Number(average.toFixed(4));
     }
 
@@ -67,7 +67,7 @@ class FormulaType extends DataType {
       const labels = Spreadsheet.getCellLabelsInRange(`${minMatch[1]}:${minMatch[2]}`);
       const values = FormulaType.getNumericValuesFromLabels(labels, spreadsheet, dataType, visited, dataType.getCell());
 
-      if (values.length === 0 ) return "0";
+      if (values.length === 0) return "0";
       return Math.min(...values);
     }
 
@@ -76,7 +76,7 @@ class FormulaType extends DataType {
       const labels = Spreadsheet.getCellLabelsInRange(`${maxMatch[1]}:${maxMatch[2]}`);
       const values = FormulaType.getNumericValuesFromLabels(labels, spreadsheet, dataType, visited, dataType.getCell());
 
-      if (values.length === 0 ) return "0";
+      if (values.length === 0) return "0";
       return Math.max(...values);
     }
 
