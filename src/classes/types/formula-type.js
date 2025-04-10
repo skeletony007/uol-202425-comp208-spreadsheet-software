@@ -55,7 +55,7 @@ class FormulaType extends DataType {
 
         total += NumberType.test(value) ? Number(value) : 0;
       }
-      return total;
+      return String(total);
     }
 
     const match = formulaTypeValue.match(/^=([A-Z]+)(\d+)$/); // Formula is a single-cell reference (e.g. "E4")
