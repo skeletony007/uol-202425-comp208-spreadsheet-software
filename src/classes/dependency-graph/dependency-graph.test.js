@@ -1,7 +1,21 @@
-import { describe, expect, test } from "@jest/globals";
+import { describe, expect, test, beforeEach } from "@jest/globals";
 import { DependencyGraph } from "./dependency-graph.js";
 
-describe("DependencyGraph", () => {
+describe("Building the graph", () => {
+  /** @type {DependencyGraph} */
+  let dependencyGraph;
+
+  beforeEach(() => {
+    dependencyGraph = new DependencyGraph();
+  });
+
+  test("add dependency with a cycle", () => {
+    expect(() => dependencyGraph.addDependency("A", "B", null)).not.toThrow();
+    expect(() => dependencyGraph.addDependency("B", "A", null)).not.toThrow()
+  });
+});
+
+describe("Using the graph", () => {
   /** @type {DependencyGraph} */
   let dependencyGraph;
 
