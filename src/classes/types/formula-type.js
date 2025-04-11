@@ -45,7 +45,7 @@ class FormulaType extends DataType {
       const values = FormulaType.getNumericValuesFromLabels(labels, spreadsheet, dataType, visited, dataType.getCell());
 
       const total = values.reduce((sum, val) => sum + val, 0);
-      return total;
+      return String(total);
     }
 
     const averageMatch = formulaTypeValue.match(/^=AVERAGE\(([A-Z]+\d+):([A-Z]+\d+)\)$/);
@@ -59,7 +59,7 @@ class FormulaType extends DataType {
       const average = total / values.length;
 
       if (values.length === 0) return "0";
-      return Number(average.toFixed(4));
+      return String(Number(average.toFixed(4)));
     }
 
     const minMatch = formulaTypeValue.match(/^=MIN\(([A-Z]+\d+):([A-Z]+\d+)\)$/);
@@ -68,7 +68,7 @@ class FormulaType extends DataType {
       const values = FormulaType.getNumericValuesFromLabels(labels, spreadsheet, dataType, visited, dataType.getCell());
 
       if (values.length === 0) return "0";
-      return Math.min(...values);
+      return String(Math.min(...values));
     }
 
     const maxMatch = formulaTypeValue.match(/^=MAX\(([A-Z]+\d+):([A-Z]+\d+)\)$/);
@@ -77,7 +77,7 @@ class FormulaType extends DataType {
       const values = FormulaType.getNumericValuesFromLabels(labels, spreadsheet, dataType, visited, dataType.getCell());
 
       if (values.length === 0) return "0";
-      return Math.max(...values);
+      return String(Math.max(...values));
     }
 
     const match = formulaTypeValue.match(/^=([A-Z]+)(\d+)$/); // Formula is a single-cell reference (e.g. "E4")
