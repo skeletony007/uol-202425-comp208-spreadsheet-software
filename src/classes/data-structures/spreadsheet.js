@@ -249,11 +249,11 @@ export class Spreadsheet {
   }
 
   /**
-    * @param {Map<Column, number>} columnIndexByColumn
-    */
-    getColumnIndexByColumn() {
-      return this.#columnIndexByColumn;
-    }
+   * @param {Map<Column, number>} columnIndexByColumn
+   */
+  getColumnIndexByColumn() {
+    return this.#columnIndexByColumn;
+  }
 
   /**
    * Enable upwards-hierarchy callbacks.

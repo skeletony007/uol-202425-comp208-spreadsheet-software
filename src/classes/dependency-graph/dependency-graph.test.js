@@ -11,7 +11,7 @@ describe("Building the graph", () => {
 
   test("add dependency with a cycle", () => {
     expect(() => dependencyGraph.addDependency("A", "B", null)).not.toThrow();
-    expect(() => dependencyGraph.addDependency("B", "A", null)).not.toThrow()
+    expect(() => dependencyGraph.addDependency("B", "A", null)).not.toThrow();
   });
 });
 
