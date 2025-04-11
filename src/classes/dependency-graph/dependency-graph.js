@@ -1,32 +1,47 @@
 /**
- * A "cause" track paths through the dependency graph (so we can remove them
- * easily), and a "dependent" relies on a "source".
+ * Glossary:
  *
- * We need to be able to:
+ * "Source"
+ * A node that has dependent(s).
  *
- * - Get a tree based on a source
- * - Delete a tree/path based on a cause
- * - Paths are only removed once all causes are gone
+ * "Dependent"
+ * A node that relies on a source node directly.
+ *
+ * "Dependency" (or "Dependencies")
+ * Source-dependents relationship.
+ *
+ * "Cause"
+ * The reason why a dependency source was added to the graph.
+ * (so we can remove them easily)
  *
  * @class
- * @classdesc High-level depencency graph data strucure
+ * @classdesc High-level dependency graph data strucure
  */
-class DependencyGraph {
+export class DependencyGraph {
   /** @type {Map<any, Set<any>>} */
-  #dependencies = new Map();
+  #dependentsBySource = new Map();
 
-  /** @type {Map<any, any[]>} */
+  /** @type {Map<any, Array<any>>} */
   #sourcesByCause = new Map();
 
   /** @type {Map<any, Set<any>>} */
   #causesBySource = new Map();
 
   /**
+   * @param {any} source
+   * @returns {Set<any>} dependents
+   */
+  #getDependentsBySource(source) {
+    if (!this.#dependentsBySource.has(source)) this.#dependentsBySource.set(source, new Set());
+    return this.#dependentsBySource.get(source);
+  }
+
+  /**
    * @param {any} cause
-   * @returns {any[]} sources
+   * @returns {Array<any>} sources
    */
   #getSourcesByCause(cause) {
-    if (!this.#sourcesByCause.has(cause)) this.#sourcesByCause.set(cause, []);
+    if (!this.#sourcesByCause.has(cause)) this.#sourcesByCause.set(cause, new Array());
     return this.#sourcesByCause.get(cause);
   }
 
@@ -40,11 +55,13 @@ class DependencyGraph {
   }
 
   /**
+   * Adds a node-cause relationship
+   *
    * @param {any} cause
    * @param {any} source
-   * @returns {this}
+   * @returns {this} This dependency graph
    */
-  #addSourceByCause(cause, source) {
+  #addNodeCause(source, cause) {
     this.#getSourcesByCause(cause).push(source);
     this.#getCausesBySource(source).add(cause);
 
@@ -52,64 +69,73 @@ class DependencyGraph {
   }
 
   /**
-   * Adds a dependency
+   * Adds a dependency relationship
    *
-   * @param {any} dependent Relies on `source`
-   * @param {any} source
-   * @param {any} cause
-   * @returns {this}
+   * @param {any} source Source node
+   * @param {any} dependent Dependent node
+   * @param {any} cause Cause of this source node
+   * @returns {this} This dependency graph
    */
-  addDependency(dependent, source, cause) {
-    if (!this.#dependencies.has(source)) {
-      this.#dependencies.set(source, new Set());
-    }
+  addDependency(source, dependent, cause) {
+    this.#getDependentsBySource(source).add(dependent);
 
-    this.#dependencies.get(source).add(dependent);
-    this.#addSourceByCause(cause, source);
+    this.#addNodeCause(source, cause);
 
     return this;
   }
 
   /**
-   * Removes dependencies by cause
+   * Removes dependencies by cause.
    *
-   * The **ONLY** exposed way to remove dependencies. Cleans up memory/unused objects.
+   * If no causes remain for the dependency source, then removes dependency,
+   * otherwise removes the cause from the dependency source only, and **THE
+   * DEPENDENCY REMAINS IN THE GRAPH**.
+   *
+   * The only exposed way to remove dependencies. Cleans up memory/unused
+   * objects.
    *
    * @param {any} cause
-   * @returns {this}
+   * @returns {this} This dependency graph
    */
   removeDependenciesByCause(cause) {
-    // NOTE: This is why getSourcesByCause() returns an Array instead of a Set
-    this.#getSourcesByCause(cause).forEach((source) => {
-      const sourceCauses = this.#getCausesBySource(source);
+    const sources = this.#getSourcesByCause(cause);
 
-      // NOTE: This is why getCausesBySource() returns an Set instead of a Array
+    for (const source of sources) {
+      const sourceCauses = this.#getCausesBySource(source);
       sourceCauses.delete(cause);
 
       if (sourceCauses.size === 0) {
-        this.#causesBySource.delete(source);
-        this.#dependencies.delete(source);
-      }
-    });
+        // Remove dependency
+        this.#dependentsBySource.delete(source);
 
+        // cleanup
+        this.#causesBySource.delete(source);
+      }
+    }
+
+    // cleanup
     this.#sourcesByCause.delete(cause);
 
     return this;
   }
 
   /**
-   * Gets all dependents for a given source (in the whole graph).
+   * Get dependency (sub)tree recursively using root source
    *
    * @param {any} source
+   * @param {Set<any>} visited Prevents recursion limit
    * @returns {any[]} All dependents
    */
-  getDependentsBySource(source) {
-    const dependencies = this.#dependencies;
+  recursiveGetDependentsBySource(source, visited = new Set()) {
+    if (visited.has(source)) throw new Error(`Cycle found on ${source}`);
 
-    if (!dependencies.has(source)) return [];
+    const dependentsBySource = this.#dependentsBySource;
 
-    return Array.from(dependencies.get(source))
-      .map((dependent) => [dependent, ...this.getDependentsBySource(dependent)])
-      .flat();
+    if (!dependentsBySource.has(source)) return [];
+
+    return Array.from(dependentsBySource.get(source)).flatMap((dependent) => [
+      dependent,
+      ...this.recursiveGetDependentsBySource(dependent, new Set(visited.add(source))),
+    ]);
   }
 }

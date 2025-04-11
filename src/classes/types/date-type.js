@@ -1,4 +1,6 @@
-class DateType extends DataType {
+import { DataType } from "./data-type.js";
+
+export class DateType extends DataType {
   static typeName = "date";
   static patterns = [
     /^\d{4}[01]\d[0-3]\d$/, // YYYYMMDD (e.g., 20250201)

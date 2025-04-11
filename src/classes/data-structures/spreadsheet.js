@@ -1,8 +1,15 @@
-class Spreadsheet {
-  /** Special styles applied dynamically (unlike traditional `styles.css`). */
+import { Cell } from "./cell.js";
+import { Workbook } from "./workbook.js";
+import { Column } from "./column.js";
+
+export class Spreadsheet {
   static style = {
-    htmlTableElement: {
-      userSelect: "none",
+    boldHTMLButtonElement: {
+      fontWeight: "bold",
+    },
+    italicHTMLButtonElement: {
+      fontWeight: "bold",
+      fontStyle: "italic",
     },
   };
 
@@ -31,6 +38,8 @@ class Spreadsheet {
   #selectionBarHTMLInputElement;
 
   #columnIndexByColumn = new Map();
+  #boldHTMLButtonElement;
+  #italicHTMLButtonElement;
 
   static columnIndexByLabel = new Map(); // shared cache column index by label populated as they are found
   static columnLabelByIndex = new Map(); // shared cache column label by index populated as they are found
@@ -240,11 +249,11 @@ class Spreadsheet {
   }
 
   /**
-   * @param {Map<Column, number>} columnIndexByColumn
-   */
-  getColumnIndexByColumn() {
-    return this.#columnIndexByColumn;
-  }
+    * @param {Map<Column, number>} columnIndexByColumn
+    */
+    getColumnIndexByColumn() {
+      return this.#columnIndexByColumn;
+    }
 
   /**
    * Enable upwards-hierarchy callbacks.
@@ -394,6 +403,24 @@ class Spreadsheet {
   }
 
   /**
+   * Lazily load the bold <button> element for this cell.
+   *
+   * @returns {HTMLButtonElement} A standard <button> element */
+  getBoldHTMLButtonElement() {
+    const boldHTMLButtonElement = this.#boldHTMLButtonElement;
+    return boldHTMLButtonElement == null ? this.#createBoldHTMLButtonElement() : boldHTMLButtonElement;
+  }
+
+  /**
+   * Lazily load the bold <button> element for this cell.
+   *
+   * @returns {HTMLButtonElement} A standard <button> element */
+  getItalicHTMLButtonElement() {
+    const italicHTMLButtonElement = this.#italicHTMLButtonElement;
+    return italicHTMLButtonElement == null ? this.#createItalicHTMLButtonElement() : italicHTMLButtonElement;
+  }
+
+  /**
    * @param {HTMLTableElement} htmlTableElement A standard <table> element
    * @returns {this} Spreadsheet
    */
@@ -438,6 +465,34 @@ class Spreadsheet {
     } else {
       this.#selectionBarHTMLInputElement = htmlInputElement;
     }
+
+    return this;
+  }
+
+  /**
+   * @param {HTMLButtonElement} htmlButtonElement A standard <button> element
+   * @returns {this} Spreadsheet
+   */
+  #setBoldHTMLButtonElement(htmlButtonElement) {
+    if (!(htmlButtonElement instanceof HTMLButtonElement)) {
+      throw new Error(`Invalid value: ${htmlButtonElement}`);
+    }
+
+    this.#boldHTMLButtonElement = htmlButtonElement;
+
+    return this;
+  }
+
+  /**
+   * @param {HTMLButtonElement} htmlButtonElement A standard <button> element
+   * @returns {this} Spreadsheet
+   */
+  #setItalicHTMLButtonElement(htmlButtonElement) {
+    if (!(htmlButtonElement instanceof HTMLButtonElement)) {
+      throw new Error(`Invalid value: ${htmlButtonElement}`);
+    }
+
+    this.#italicHTMLButtonElement = htmlButtonElement;
 
     return this;
   }
@@ -568,5 +623,41 @@ class Spreadsheet {
     this.setSelectionBarHTMLInputElement(htmlInputElement);
 
     return htmlInputElement;
+  }
+
+  /** @returns {HTMLButtonElement} A standard <button> element */
+  #createBoldHTMLButtonElement() {
+    const htmlButtonElement = document.createElement("button");
+
+    htmlButtonElement.textContent = "B";
+    Object.assign(htmlButtonElement.style, Spreadsheet.style.boldHTMLButtonElement);
+
+    htmlButtonElement.addEventListener("click", () => {
+      const selectedCells = this.getSelectedCells();
+      const shouldBeBold = !selectedCells.every((cell) => cell.getIsBold());
+      selectedCells.forEach((cell) => cell.setIsBold(shouldBeBold));
+    });
+
+    this.#setBoldHTMLButtonElement(htmlButtonElement);
+
+    return htmlButtonElement;
+  }
+
+  /** @returns {HTMLButtonElement} A standard <button> element */
+  #createItalicHTMLButtonElement() {
+    const htmlButtonElement = document.createElement("button");
+
+    htmlButtonElement.textContent = "I";
+    Object.assign(htmlButtonElement.style, Spreadsheet.style.italicHTMLButtonElement);
+
+    htmlButtonElement.addEventListener("click", () => {
+      const selectedCells = this.getSelectedCells();
+      const shouldBeBold = !selectedCells.every((cell) => cell.getIsItalic());
+      selectedCells.forEach((cell) => cell.setIsItalic(shouldBeBold));
+    });
+
+    this.#setItalicHTMLButtonElement(htmlButtonElement);
+
+    return htmlButtonElement;
   }
 }

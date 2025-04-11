@@ -1,4 +1,6 @@
-class TextType extends DataType {
+import { DataType } from "./data-type.js";
+
+export class TextType extends DataType {
   static typeName = "text";
   static patterns = [/^.+$/];
   static rank = 1;

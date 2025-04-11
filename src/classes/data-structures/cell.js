@@ -1,10 +1,8 @@
-class Cell {
-  /**
-   * @type {DataType[]} All available data types (not necessarily compatible).
-   * @see {@link Cell#getCompatibleTypes}
-   */
-  static availableTypes = [NullType, TextType, NumberType, DateType, FormulaType];
+import { DataType, NullType, TextType, NumberType, DateType, FormulaType } from "../types/index.js";
+import { DependencyGraph } from "../dependency-graph/index.js";
+import { Column } from "./column.js";
 
+export class Cell {
   /** Special styles applied dynamically (unlike traditional `styles.css`). */
   static style = {
     htmlTableCellElement: {
@@ -47,13 +45,13 @@ class Cell {
   }
 
   /**
-   * Results are not _necessarily_ compatible.
+   * All available data types for cell. Results are not _necessarily_ compatible.
    *
    * @returns {DataType[]} All available data types
    * @see {@link Cell#getCompatibleTypes}
    */
   static getAvailableTypes() {
-    return this.availableTypes;
+    return [NullType, TextType, NumberType, DateType, FormulaType];
   }
 
   /**
@@ -123,13 +121,15 @@ class Cell {
     if (!Cell.getAvailableTypes().some((dataType) => data instanceof dataType))
       throw new Error("Data must be an instance of a valid data type");
 
+    /** @type {DependencyGraph} */
     let dependencyGraph;
     try {
       dependencyGraph = this.getColumn().getSpreadsheet().getWorkbook().getDependencyGraph();
       dependencyGraph.removeDependenciesByCause(this);
     } catch (error) {}
     this.#data = data.setCell(this);
-    if (dependencyGraph) dependencyGraph.getDependentsBySource(this).forEach((dependecy) => dependecy.renderCell());
+    if (dependencyGraph)
+      dependencyGraph.recursiveGetDependentsBySource(this).forEach((dependecy) => dependecy.renderCell());
 
     return this;
   }

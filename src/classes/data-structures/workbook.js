@@ -1,9 +1,13 @@
+import { Spreadsheet } from "./spreadsheet.js";
+
+import { DependencyGraph } from "../dependency-graph/index.js";
+
 /**
  *
  * @class
  * @classdesc A workbook contains some unique spreadsheets
  */
-class Workbook {
+export class Workbook {
   // TODO: Change this to spreadsheetsByName
   #spreadsheets;
   #dependencyGraph = new DependencyGraph();

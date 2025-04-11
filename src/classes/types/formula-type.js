@@ -1,4 +1,9 @@
-class FormulaType extends DataType {
+import { NumberType } from "../types/index.js";
+import { Spreadsheet, Cell } from "../data-structures/index.js";
+
+import { DataType } from "./data-type.js";
+
+export class FormulaType extends DataType {
   static typeName = "formula";
   static patterns = [/^\=.+$/];
   static rank = Infinity;
@@ -28,7 +33,7 @@ class FormulaType extends DataType {
 
     if (lastVisited && cause) {
       const dependencyGraph = dataType.getCell().getColumn().getSpreadsheet().getWorkbook().getDependencyGraph();
-      dependencyGraph.addDependency(lastVisited.getCell(), dataType.getCell(), cause);
+      dependencyGraph.addDependency(dataType.getCell(), lastVisited.getCell(), cause);
     }
 
     if (!(dataType instanceof this)) return dataType.getValue();

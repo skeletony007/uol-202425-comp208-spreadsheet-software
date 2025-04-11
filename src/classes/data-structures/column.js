@@ -1,4 +1,9 @@
-class Column {
+import { DataType, NullType, TextType, FormulaType } from "../types/index.js";
+
+import { Cell } from "./cell.js";
+import { Spreadsheet } from "./spreadsheet.js";
+
+export class Column {
   /**
    * Used as a guess for sorting/comparison.
    *

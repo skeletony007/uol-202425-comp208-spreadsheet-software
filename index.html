@@ -6,28 +6,12 @@
         <title>Spreadsheet Prototype</title>
         <link rel="stylesheet" href="style.css" />
 
-        <!-- start classes -->
-        <script src="src/classes/types/data-type.js"></script>
-        <script src="src/classes/types/null-type.js"></script>
-        <script src="src/classes/types/text-type.js"></script>
-        <script src="src/classes/types/number-type.js"></script>
-        <script src="src/classes/types/date-type.js"></script>
-        <script src="src/classes/types/formula-type.js"></script>
-
-        <script src="src/classes/dependency-graph/dependency-graph.js"></script>
-
-        <script src="src/classes/data-structures/cell.js"></script>
-        <script src="src/classes/data-structures/column.js"></script>
-        <script src="src/classes/data-structures/spreadsheet.js"></script>
-        <script src="src/classes/data-structures/workbook.js"></script>
-        <!-- end classes -->
-
-        <script src="src/script.js"></script>
+        <script type="module" src="src/script.js"></script>
     </head>
     <body>
         <div id="toolbar">
-            <button onclick="toggleBold()">B</button>
-            <button onclick="toggleItalic()">I</button>
+            <button id="bold-button">B</button>
+            <button id="italic-button">I</button>
             <!-- <button onclick="changeColor()">🎨</button> -->
             <input type="text" id="selection-bar" />
             <input type="text" id="formula-bar" placeholder="Enter a formula or select a cell" />

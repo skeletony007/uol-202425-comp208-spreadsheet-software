@@ -1,10 +1,12 @@
+import { Cell } from "../data-structures/index.js";
+
 /**
  *
  * @class
  * @abstract
  * @classdesc Simulates abstract class for data types
  */
-class DataType {
+export class DataType {
   /* The unique name of this type (for showing on buttons, etc.) */
   static typeName;
 
