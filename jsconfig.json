@@ -3,7 +3,5 @@
     "module": "CommonJS",
     "target": "ES6"
   },
-  "include": [
-    "src/**/*.js"
-  ]
+  "include": ["src/**/*.js"]
 }
