@@ -38,6 +38,8 @@ class FormulaType extends DataType {
 
     const sumMatch = formulaTypeValue.match(/^=SUM\(([A-Z]+\d+):([A-Z]+\d+)\)$/);
     if (sumMatch) {
+      const spreadsheet = dataType.getCell().getColumn().getSpreadsheet();
+
       const range = `${sumMatch[1]}:${sumMatch[2]}`;
       const labels = Spreadsheet.getCellLabelsInRange(range);
 
