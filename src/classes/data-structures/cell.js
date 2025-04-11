@@ -294,6 +294,7 @@ class Cell {
       this.getColumn().getSpreadsheet().setFormulaBarHTMLInputElement(this.#getFormulaBarHTMLInputElement());
     });
     htmlTableCellElement.addEventListener("dblclick", () => {
+      if (this.#getIsEditing()) return;
       this.#setIsEditing(true);
       htmlTableCellElement.textContent = this.getData().getValue();
       htmlTableCellElement.contentEditable = true;
