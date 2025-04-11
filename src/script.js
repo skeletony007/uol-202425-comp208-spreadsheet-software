@@ -32,4 +32,5 @@ function toggleItalic() {
 document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("spreadsheet-container").appendChild(spreadsheet.getHTMLTableElement());
   document.getElementById("formula-bar").replaceWith(spreadsheet.getFormulaBarHTMLInputElement());
+  document.getElementById("selection-bar").replaceWith(spreadsheet.getSelectionBarHTMLInputElement());
 });
