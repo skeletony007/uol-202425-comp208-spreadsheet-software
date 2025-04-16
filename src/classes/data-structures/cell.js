@@ -32,6 +32,7 @@ export class Cell {
 
   #isBold = false;
   #isItalic = false;
+  #textColor = "black";
 
   /** @type {boolean} */
   #isEditing = false;
@@ -174,6 +175,12 @@ export class Cell {
 
     this.#isItalic = isItalic;
     this.renderCell();
+    return this;
+  }
+
+  setTextColor(textColor) {
+    this.#textColor = textColor;
+    this.renderCell(textColor);
     return this;
   }
 
@@ -344,8 +351,9 @@ export class Cell {
    *
    * @returns {this} This cell
    */
-  renderCell() {
+  renderCell(color) {
     // TODO: Find something neater than isEditing
+    if(color === undefined) {color = this.#textColor}
     if (this.#getIsEditing()) return this;
 
     const data = this.getData();
@@ -361,7 +369,7 @@ export class Cell {
     } else {
       Object.assign(htmlTableCellElement.style, Cell.style.htmlTableCellElementResetItalic);
     }
-
+    htmlTableCellElement.style.color = color;
     htmlTableCellElement.textContent = data instanceof FormulaType ? FormulaType.evaluate(data) : data.getValue();
 
     return this;

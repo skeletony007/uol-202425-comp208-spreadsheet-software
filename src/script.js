@@ -9,6 +9,7 @@ const spreadsheet = new Spreadsheet(
     .fill()
     .map(() => Array(27).fill("")),
 );
+let currentSpreadsheet = spreadsheet
 
 // Coordinate the spreadsheets using a Workbook
 workbook = new Workbook([spreadsheet]);
@@ -28,6 +29,7 @@ function importData(data){
   }
   const importedSheet = new Spreadsheet("Imported Sheet", fullData);
   workbook.setSpreadsheets([importedSheet])
+  currentSpreadsheet = importedSheet;
   //Replace html elements
   document.getElementById("spreadsheet-container").children[1].remove();
   document.getElementById("spreadsheet-container").appendChild(importedSheet.getHTMLTableElement())
@@ -35,15 +37,31 @@ function importData(data){
   document.getElementById("selection-bar").replaceWith(importedSheet.getSelectionBarHTMLInputElement());
 }
 
+function toggleColorMenu(){
+  let menu = document.getElementById("colorMenu")
+  if(menu.getAttribute("data-toggled") == "false"){
+    menu.setAttribute("data-toggled", "true");
+    menu.style.display = "block";
+  }
+  else{
+    menu.setAttribute("data-toggled", "false");
+    menu.style.display = "none";
+  }
+}
+function changeColor(color){
+  const selectedCells = currentSpreadsheet.getSelectedCells();
+  selectedCells.forEach((cell) => cell.setTextColor(color));
+}
+
 function toggleBold() {
   // TODO: Bold should toggle all cells in the same direction Bold <-> not Bold
-  const selectedCells = spreadsheet.getSelectedCells();
+  const selectedCells = currentSpreadsheet.getSelectedCells();
   selectedCells.forEach((cell) => cell.setIsBold(!cell.getIsBold()));
 }
 
 function toggleItalic() {
   // TODO: Italic button should toggle all cells in the same direction Italic <-> not Italic
-  const selectedCells = spreadsheet.getSelectedCells();
+  const selectedCells = currentSpreadsheet.getSelectedCells();
   selectedCells.forEach((cell) => cell.setIsItalic(!cell.getIsItalic()));
 }
 
