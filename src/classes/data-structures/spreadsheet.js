@@ -602,6 +602,7 @@ export class Spreadsheet {
     htmlInputElement.type = "text"; // not the data type from this code! (all cell input looks like text)
     htmlInputElement.value = "";
     htmlInputElement.placeholder = "Select a cell to enter a formula";
+    htmlInputElement.id = "formula-bar";
 
     this.setFormulaBarHTMLInputElement(htmlInputElement);
 
@@ -614,6 +615,7 @@ export class Spreadsheet {
 
     htmlInputElement.type = "text"; // not the data type from this code! (all cell input looks like text)
     htmlInputElement.value = "";
+    htmlInputElement.id = "selection-bar"
 
     htmlInputElement.addEventListener("blur", () => this.#inputSelection(htmlInputElement.value));
     htmlInputElement.addEventListener("keydown", (e) => {
