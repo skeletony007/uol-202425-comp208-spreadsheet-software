@@ -3,4 +3,3 @@
 - Fix double click re-selects cell, it should select all text content
 
 - Add CSV file error checking (bad file, quotes, escaped character)
-- CSV Export

@@ -299,6 +299,7 @@ class Cell {
     htmlTableCellElement.addEventListener("click", () => {
       this.getColumn().getSpreadsheet().setSelectedCells([this]);
       this.getColumn().getSpreadsheet().setFormulaBarHTMLInputElement(this.#getFormulaBarHTMLInputElement());
+      console.log(this.#data);
     });
     htmlTableCellElement.addEventListener("dblclick", () => {
       this.#setIsEditing(true);
