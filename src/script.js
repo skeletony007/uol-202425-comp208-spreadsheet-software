@@ -36,20 +36,35 @@ function importData(data){
   document.getElementById("selection-bar").replaceWith(importedSheet.getSelectionBarHTMLInputElement());
 }
 
-function toggleColorMenu(){
-  let menu = document.getElementById("colorMenu")
-  if(menu.getAttribute("data-toggled") === "false"){
-    menu.setAttribute("data-toggled", "true");
-    menu.style.display = "block";
+function toggleColorMenu(type){
+  let menu = document.getElementById("colorMenu");
+
+  if(type == "background"){
+    if(menu.getAttribute("data-bg-color-toggled") === "false"){
+      menu.setAttribute("data-bg-color-toggled", "true");
+      menu.style.display = "block";
+    }
   }
-  else{
-    menu.setAttribute("data-toggled", "false");
-    menu.style.display = "none";
+  if(type == "text"){
+    if(menu.getAttribute("data-text-color-toggled") === "false"){
+      menu.setAttribute("data-text-color-toggled", "true");
+      menu.style.display = "block";
+    }
   }
 }
 function changeColor(color){
+  let menu = document.getElementById("colorMenu");
   const selectedCells = currentSpreadsheet.getSelectedCells();
-  selectedCells.forEach((cell) => cell.setTextColor(color));
+  if(menu.getAttribute("data-text-color-toggled") === "true") {
+    selectedCells.forEach((cell) => cell.setTextColor(color));
+    menu.setAttribute("data-text-color-toggled", "false");
+    menu.style.display = "none";
+  }
+  if(menu.getAttribute("data-bg-color-toggled") === "true") {
+    selectedCells.forEach((cell) => cell.setBackgroundColor(color));
+    menu.setAttribute("data-bg-color-toggled", "false");
+    menu.style.display = "none";
+  }
 }
 
 function toggleBold() {
@@ -70,7 +85,6 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("spreadsheet-container").appendChild(spreadsheet.getHTMLTableElement());
   document.getElementById("formula-bar").replaceWith(spreadsheet.getFormulaBarHTMLInputElement());
   document.getElementById("selection-bar").replaceWith(spreadsheet.getSelectionBarHTMLInputElement());
-
 
   const CSV = document.getElementById("csv");
   CSV.addEventListener("change", (event) => {
