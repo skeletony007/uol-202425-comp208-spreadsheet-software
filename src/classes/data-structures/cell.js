@@ -33,6 +33,7 @@ export class Cell {
   #isBold = false;
   #isItalic = false;
   #textColor = "black";
+  #backgroundColor = "white";
 
   /** @type {boolean} */
   #isEditing = false;
@@ -180,7 +181,13 @@ export class Cell {
 
   setTextColor(textColor) {
     this.#textColor = textColor;
-    this.renderCell(textColor);
+    this.renderTextColour(textColor);
+    return this;
+  }
+
+  setBackgroundColor(backgroundColor) {
+    this.#backgroundColor = backgroundColor;
+    this.renderCellColour(backgroundColor);
     return this;
   }
 
@@ -239,6 +246,10 @@ export class Cell {
   getHTMLTableCellElement() {
     const htmlTableCellElement = this.#htmlTableCellElement;
     return htmlTableCellElement == null ? this.#createHTMLTableCellElement() : htmlTableCellElement;
+  }
+
+  getBackgroundColor(){
+    return this.#backgroundColor;
   }
 
   /**
@@ -352,9 +363,8 @@ export class Cell {
    *
    * @returns {this} This cell
    */
-  renderCell(color) {
+  renderCell() {
     // TODO: Find something neater than isEditing
-    if(color === undefined) {color = this.#textColor}
     if (this.#getIsEditing()) return this;
 
     const data = this.getData();
@@ -370,9 +380,19 @@ export class Cell {
     } else {
       Object.assign(htmlTableCellElement.style, Cell.style.htmlTableCellElementResetItalic);
     }
-    htmlTableCellElement.style.color = color;
     htmlTableCellElement.textContent = data instanceof FormulaType ? FormulaType.evaluate(data) : data.getValue();
 
     return this;
   }
+  renderTextColour(color){
+    const htmlTableCellElement = this.getHTMLTableCellElement();
+    htmlTableCellElement.style.color = color;
+    return this;
+  }
+  renderCellColour(color){
+    const htmlTableCellElement = this.getHTMLTableCellElement();
+    htmlTableCellElement.style.backgroundColor = color;
+    return this;
+  }
 }
+

@@ -292,12 +292,14 @@ export class Spreadsheet {
 
     this.#selectedCells.forEach((cell) => {
       cell.getHTMLTableCellElement().classList.remove("selected-cell");
+      cell.getHTMLTableCellElement().style.backgroundColor = cell.getBackgroundColor();
     });
 
     cells.forEach((cell) => {
       if (!(cell instanceof Cell)) throw new Error(`Invalid value for cell data type: ${cell}`);
 
       cell.getHTMLTableCellElement().classList.add("selected-cell");
+      cell.getHTMLTableCellElement().style.backgroundColor = "rgba(100, 150, 255, 0.3)";
     });
 
     this.#selectedCells = cells;
