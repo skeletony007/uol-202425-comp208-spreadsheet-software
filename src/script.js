@@ -1,7 +1,6 @@
 import { Workbook, Spreadsheet } from "./classes/index.js";
 
 //#region initialise spreadsheets and formulaEngine
-
 // Create a new spreadsheet with a 27 by 1000 array of ""
 const spreadsheet = new Spreadsheet(
   "Sheet1",
@@ -24,7 +23,9 @@ function importData(data){
   console.log(data);
   for(let i=0; i < data.length; i++){
     for(let j = 0; j < data[0].length; j++){
-      fullData[i][j] = data[i][j];
+      if(fullData[i][j] != undefined) {
+        fullData[i][j] = data[i][j];
+      }
     }
   }
   const importedSheet = new Spreadsheet("Imported Sheet", fullData);
@@ -39,7 +40,7 @@ function importData(data){
 
 function toggleColorMenu(){
   let menu = document.getElementById("colorMenu")
-  if(menu.getAttribute("data-toggled") == "false"){
+  if(menu.getAttribute("data-toggled") === "false"){
     menu.setAttribute("data-toggled", "true");
     menu.style.display = "block";
   }
@@ -83,7 +84,9 @@ document.addEventListener("DOMContentLoaded", () => {
       console.log(split);
       for(let i = 0; i < split.length; i++) {
         for (let j = 0; j < split[0].length; j++) {
-          split[i][j] = split[i][j].trim().replace(/\r+/g, "");
+          if(split[i][j] != undefined){
+            split[i][j] = split[i][j].trim().replace(/\r+/g, "");
+          }
 
         }
       }
@@ -93,4 +96,59 @@ document.addEventListener("DOMContentLoaded", () => {
     fileReader.readAsText(file);
 
   });
+
+  const exportButton = document.getElementById("export");
+  exportButton.addEventListener("click", () => {
+    let CSVArray = [];
+    let CSVString = "";
+
+    currentSpreadsheet.setFullSheetSelection();
+    const cells = currentSpreadsheet.getSelectedCells();
+    cells.forEach((cell, index) => {
+      let string = "";
+      const column = cell.getColumn();
+      const columnIndex = currentSpreadsheet.getColumnIndexByColumn().get(column);
+      const rowIndex = column.getCellIndexByCell().get(cell);
+      //Add new empty array for each row
+      if(rowIndex === 0){
+        CSVArray.push([]);
+      }
+
+      string += (cell.getData().getValue());
+      //New line and no comma at the end of each array except for last element in last array
+      if (columnIndex === 26){
+        if(rowIndex !== 999) {
+          string += ("\r\n")
+        }
+      }
+
+      else{
+        string += (",");
+      }
+      CSVArray[columnIndex].push(string);
+    });
+
+    for(let i = 0; i < CSVArray[0].length; i++){
+      for(let j = 0; j < CSVArray.length; j++){
+        CSVString += CSVArray[j][i];
+      }
+    }
+    console.log(CSVArray);
+    //Clean up large array
+    CSVArray = null;
+
+    //File Creation
+    const blob = new Blob([CSVString],  { type: 'text/csv;charset=utf-8;' });
+    const url = window.URL.createObjectURL(blob);
+    //Automatic Download
+    const hyperlink = document.createElement('a');
+    hyperlink.href = url;
+    hyperlink.download = 'data.csv';
+    document.body.appendChild(hyperlink);
+    hyperlink.click();
+    document.body.removeChild(hyperlink);
+    URL.revokeObjectURL(url);
+  });
 });
+
+

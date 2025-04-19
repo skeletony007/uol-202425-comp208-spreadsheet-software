@@ -595,6 +595,10 @@ export class Spreadsheet {
     return htmlTableElement;
   }
 
+  setFullSheetSelection() {
+    this.#inputSelection("A1:AA1000");
+  }
+
   /** @returns {HTMLInputElement} A standard <input> element */
   createFormulaBarHTMLInputElement() {
     const htmlInputElement = document.createElement("input");
