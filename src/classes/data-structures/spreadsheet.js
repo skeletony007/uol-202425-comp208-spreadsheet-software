@@ -1,7 +1,6 @@
 import { Cell } from "./cell.js";
 import { Workbook } from "./workbook.js";
 import { Column } from "./column.js";
-import { FormulaType } from "../types/formula-type.js";
 
 export class Spreadsheet {
   static style = {
@@ -763,12 +762,13 @@ export class Spreadsheet {
       const values = [];
       for (let i = 0; i < labelCells.length; i++) {
         const labelVal = labelCells[i].getData().getValue();
+        const valueCell = valueCells[i];
         const valueData = valueCells[i].getData();
 
-        if (valueData instanceof FormulaType) {
-          FormulaType.evaluate(valueData)
-        }
-        const valueEval = valueData instanceof FormulaType ? FormulaType.evaluate(valueData) : parseFloat(valueData.getValue);
+        const valueEval =
+          valueData.constructor.name === "FormulaType"
+            ? parseFloat(valueCell.getHTMLTableCellElement().innerHTML)
+            : parseFloat(valueData.getValue());
 
         const value = isNaN(valueEval) ? 0 : valueEval;
 
