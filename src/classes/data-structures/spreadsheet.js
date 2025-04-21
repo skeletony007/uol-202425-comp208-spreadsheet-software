@@ -41,8 +41,6 @@ export class Spreadsheet {
   #boldHTMLButtonElement;
   #italicHTMLButtonElement;
 
-  #insertChartButtonElement;
-  #chartModalElement;
   #generateChartButtonElement;
   #labelRangeInputElement;
   #valueRangeInputElement;
@@ -426,14 +424,9 @@ export class Spreadsheet {
     return italicHTMLButtonElement == null ? this.#createItalicHTMLButtonElement() : italicHTMLButtonElement;
   }
 
-  getInsertChartButtonElement() {
-    const insertChartButtonElement = this.#insertChartButtonElement;
-    return insertChartButtonElement == null ? this.#createInsertChartButtonElement() : insertChartButtonElement;
-  }
-
   getGenerateChartButtonElement() {
     const generateChartButtonElement = this.#generateChartButtonElement;
-    console.log(generateChartButtonElement)
+    console.log(generateChartButtonElement);
     return generateChartButtonElement == null ? this.#createGenerateChartButtonElement() : generateChartButtonElement;
   }
 
@@ -522,12 +515,6 @@ export class Spreadsheet {
     this.#italicHTMLButtonElement = htmlButtonElement;
 
     return this;
-  }
-
-  #setInsertChartButtonElement(htmlButtonElement) {
-    if (!(htmlButtonElement instanceof HTMLButtonElement)) {
-      throw new Error(`Invalid value: ${htmlButtonElement}`);
-    }
   }
 
   #setGenerateChartButtonElement(htmlButtonElement) {
@@ -732,26 +719,12 @@ export class Spreadsheet {
     return htmlButtonElement;
   }
 
-  #createInsertChartButtonElement() {
-    const htmlButtonElement = document.createElement("button");
-
-    htmlButtonElement.textContent = "Insert Chart";
-    Object.assign(htmlButtonElement.style, Spreadsheet.style.italicHTMLButtonElement);
-
-    htmlButtonElement.addEventListener("click", () => {
-
-    })
-
-    return htmlButtonElement;
-  }
-
   #createLabelRangeInputElement() {
     const htmlInputElement = document.createElement("input");
 
     htmlInputElement.type = "text";
     htmlInputElement.value = "";
     htmlInputElement.placeholder = "e.g., A1:A5";
-
 
     this.setLabelRangeInputElement(htmlInputElement);
     return htmlInputElement;
@@ -770,11 +743,11 @@ export class Spreadsheet {
 
   #createGenerateChartButtonElement() {
     const htmlButtonElement = document.createElement("button");
-    console.log("yurp")
+    console.log("yurp");
     htmlButtonElement.textContent = "Generate Chart";
     Object.assign(htmlButtonElement.style, Spreadsheet.style.italicHTMLButtonElement);
 
-    htmlButtonElement.addEventListener("click" , () => {
+    htmlButtonElement.addEventListener("click", () => {
       const labelRange = this.#labelRangeInputElement.value;
       const valueRange = this.#valueRangeInputElement.value;
 
@@ -801,10 +774,10 @@ export class Spreadsheet {
           document.getElementById("chart-container").innerHTML = `<img src="${url}">`;
         })
         .catch((err) => alert("Failed to generate chart: " + err.message));
-      
+
       console.log(labels);
       console.log(values);
-    })
+    });
 
     this.#setGenerateChartButtonElement(htmlButtonElement);
     return htmlButtonElement;
