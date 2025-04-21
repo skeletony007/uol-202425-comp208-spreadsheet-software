@@ -1,6 +1,7 @@
 import { Cell } from "./cell.js";
 import { Workbook } from "./workbook.js";
 import { Column } from "./column.js";
+import { FormulaType } from "../types/formula-type.js";
 
 export class Spreadsheet {
   static style = {
@@ -743,7 +744,6 @@ export class Spreadsheet {
 
   #createGenerateChartButtonElement() {
     const htmlButtonElement = document.createElement("button");
-    console.log("yurp");
     htmlButtonElement.textContent = "Generate Chart";
     Object.assign(htmlButtonElement.style, Spreadsheet.style.italicHTMLButtonElement);
 
@@ -753,10 +753,30 @@ export class Spreadsheet {
 
       const labelCells = Spreadsheet.getCellLabelsInRange(labelRange).map((label) => this.getCellByLabel(label));
       const valueCells = Spreadsheet.getCellLabelsInRange(valueRange).map((label) => this.getCellByLabel(label));
-      console.log(valueCells);
 
-      const labels = labelCells.map((cell) => cell.getData().getValue());
-      const values = valueCells.map((cell) => Number(cell.getHTMLTableCellElement().innerHTML));
+      if (labelCells.length !== valueCells.length) {
+        alert("Labels and values must have equal amounts");
+        return;
+      }
+
+      const labels = [];
+      const values = [];
+      for (let i = 0; i < labelCells.length; i++) {
+        const labelVal = labelCells[i].getData().getValue();
+        const valueData = valueCells[i].getData();
+
+        if (valueData instanceof FormulaType) {
+          FormulaType.evaluate(valueData)
+        }
+        const valueEval = valueData instanceof FormulaType ? FormulaType.evaluate(valueData) : parseFloat(valueData.getValue);
+
+        const value = isNaN(valueEval) ? 0 : valueEval;
+
+        labels.push(labelVal);
+        values.push(value);
+      }
+      console.log(labels);
+      console.log(values);
 
       fetch("http://127.0.0.1:5000/generate-chart", {
         method: "POST",
@@ -769,8 +789,6 @@ export class Spreadsheet {
         })
         .then((blob) => {
           const url = URL.createObjectURL(blob);
-          const img = document.createElement("img");
-          img.src = url;
           document.getElementById("chart-container").innerHTML = `<img src="${url}">`;
         })
         .catch((err) => alert("Failed to generate chart: " + err.message));
