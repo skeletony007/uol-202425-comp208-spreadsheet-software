@@ -789,7 +789,10 @@ export class Spreadsheet {
         })
         .then((blob) => {
           const url = URL.createObjectURL(blob);
-          document.getElementById("chart-container").innerHTML = `<img src="${url}">`;
+          const chartImg = document.createElement("img");
+          chartImg.src = url;
+          chartImg.ondragstart = () => false;
+          document.getElementById("chart-container").appendChild(chartImg);
         })
         .catch((err) => alert("Failed to generate chart: " + err.message));
 

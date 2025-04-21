@@ -61,3 +61,11 @@ td:focus {
     border: 1px solid #ccc;
     z-index: 1000;
 }
+
+#chart-container {
+    position: absolute;
+    top: 100px;
+    left: 100px;
+    cursor: move;
+    z-index: 999;
+}

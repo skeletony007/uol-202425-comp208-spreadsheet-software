@@ -29,34 +29,24 @@ document.addEventListener("DOMContentLoaded", () => {
 
   document.getElementById("generate-chart").replaceWith(spreadsheet.getGenerateChartButtonElement());
 
-  // document.getElementById("generate-chart").addEventListener("click", async () => {
-  //   const labelRange = document.getElementById("label-range-input").value.trim();
-  //   const dataRange = document.getElementById("data-range-input").value.trim();
+  const chartContainer = document.getElementById("chart-container");
 
-  //   if (!labelRange || !dataRange) {
-  //     alert("Please enter both label and data ranges.");
-  //     return;
-  //   }
+  let isDragging = false;
+  let offsetX, offsetY;
 
-  //   try {
-  //     const response = await fetch("http://localhost:5000/generate-chart", {
-  //       method: "POST",
-  //       headers: { "Content-Type": "application/json" },
-  //       body: JSON.stringify({ labels: ["Jan", "Feb", "Mar"], values: [1, 2, 3] }),
-  //     });
-  
-  //     if (!response.ok) throw new Error("Server error");
-  
-  //     const blob = await response.blob();
-  //     const url = URL.createObjectURL(blob);
-  
-  //     // Show the chart image
-  //     document.getElementById("chart-container").innerHTML = `<img src="${url}" alt="Generated Chart">`;
-  
-  //     document.getElementById("chart-modal").style.display = "none";
-  //   } catch (err) {
-  //     alert("Failed to generate chart. Check console for errors.");
-  //     console.error(err);
-  //   }
-  // });
+  chartContainer.addEventListener("mousedown", (e) => {
+    isDragging = true;
+    offsetX = e.clientX - chartContainer.getBoundingClientRect().left;
+    offsetY = e.clientY - chartContainer.getBoundingClientRect().top;
+  });
+
+  document.addEventListener("mousemove", (e) => {
+    if (!isDragging) return;
+    chartContainer.style.left = `${e.clientX - offsetX}px`;
+    chartContainer.style.top = `${e.clientY - offsetY}px`;
+  });
+
+  document.addEventListener("mouseup", () => {
+    isDragging = false;
+  });
 });
