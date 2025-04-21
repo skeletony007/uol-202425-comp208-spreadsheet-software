@@ -45,6 +45,9 @@ export class Spreadsheet {
   #labelRangeInputElement;
   #valueRangeInputElement;
 
+  #chartContainerElement;
+  #chartImgElement;
+
   static columnIndexByLabel = new Map(); // shared cache column index by label populated as they are found
   static columnLabelByIndex = new Map(); // shared cache column label by index populated as they are found
 
@@ -440,6 +443,11 @@ export class Spreadsheet {
     return valueRangeInputElement == null ? this.#createValueRangeInputElement() : valueRangeInputElement;
   }
 
+  getChartContainer() {
+    const chartContainerElement = this.#chartContainerElement;
+    return chartContainerElement == null ? this.#createChartContainerElement() : chartContainerElement;
+  }
+
   /**
    * @param {HTMLTableElement} htmlTableElement A standard <table> element
    * @returns {this} Spreadsheet
@@ -550,6 +558,20 @@ export class Spreadsheet {
       this.#valueRangeInputElement.replaceWith(htmlInputElement);
     } else {
       this.#valueRangeInputElement = htmlInputElement;
+    }
+
+    return this;
+  }
+
+  setChartContainerElement(htmlDivElement) {
+    if (!(htmlDivElement instanceof HTMLDivElement)) {
+      throw new Error(`Invalid value for htmlDivElement: ${htmlDivElement}`);
+    }
+
+    if (this.#chartContainerElement instanceof HTMLDivElement) {
+      this.#chartContainerElement.replaceWith(htmlDivElement);
+    } else {
+      this.#chartContainerElement = htmlDivElement;
     }
 
     return this;
@@ -789,10 +811,7 @@ export class Spreadsheet {
         })
         .then((blob) => {
           const url = URL.createObjectURL(blob);
-          const chartImg = document.createElement("img");
-          chartImg.src = url;
-          chartImg.ondragstart = () => false;
-          document.getElementById("chart-container").appendChild(chartImg);
+          this.#chartImgElement.src = url;
         })
         .catch((err) => alert("Failed to generate chart: " + err.message));
 
@@ -802,5 +821,38 @@ export class Spreadsheet {
 
     this.#setGenerateChartButtonElement(htmlButtonElement);
     return htmlButtonElement;
+  }
+
+  #createChartContainerElement() {
+    const chartContainer = document.createElement("div");
+    chartContainer.id = "chart-container";
+
+    const chartImg = document.createElement("img");
+    chartImg.id = "chart-image";
+    chartImg.ondragstart = () => false;
+    this.#chartImgElement = chartImg;
+
+    chartContainer.appendChild(chartImg);
+
+    let isDragging = false;
+    let offsetX, offsetY;
+
+    chartContainer.addEventListener("mousedown", (e) => {
+      isDragging = true;
+      offsetX = e.clientX - chartContainer.getBoundingClientRect().left;
+      offsetY = e.clientY - chartContainer.getBoundingClientRect().top;
+    });
+
+    document.addEventListener("mousemove", (e) => {
+      if (!isDragging) return;
+      chartContainer.style.left = `${e.clientX - offsetX}px`;
+      chartContainer.style.top = `${e.clientY - offsetY}px`;
+    });
+  
+    document.addEventListener("mouseup", () => {
+      isDragging = false;
+    });
+
+    return chartContainer;
   }
 }

@@ -28,25 +28,7 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("value-range-input").replaceWith(spreadsheet.getValueRangeInputElement());
 
   document.getElementById("generate-chart").replaceWith(spreadsheet.getGenerateChartButtonElement());
+  document.getElementById("chart-container").replaceWith(spreadsheet.getChartContainer());
 
-  const chartContainer = document.getElementById("chart-container");
-
-  let isDragging = false;
-  let offsetX, offsetY;
-
-  chartContainer.addEventListener("mousedown", (e) => {
-    isDragging = true;
-    offsetX = e.clientX - chartContainer.getBoundingClientRect().left;
-    offsetY = e.clientY - chartContainer.getBoundingClientRect().top;
-  });
-
-  document.addEventListener("mousemove", (e) => {
-    if (!isDragging) return;
-    chartContainer.style.left = `${e.clientX - offsetX}px`;
-    chartContainer.style.top = `${e.clientY - offsetY}px`;
-  });
-
-  document.addEventListener("mouseup", () => {
-    isDragging = false;
-  });
+  
 });
