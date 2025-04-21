@@ -49,3 +49,15 @@ td:focus {
 .selected-cell {
     background-color: rgba(100, 150, 255, 0.3);
 }
+
+#chart-modal {
+    display: none;
+    position: fixed;
+    top: 20%;
+    left: 50%;
+    transform: translate(-50%, -20%);
+    padding: 1rem;
+    background: white;
+    border: 1px solid #ccc;
+    z-index: 1000;
+}

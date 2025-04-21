@@ -41,6 +41,12 @@ export class Spreadsheet {
   #boldHTMLButtonElement;
   #italicHTMLButtonElement;
 
+  #insertChartButtonElement;
+  #chartModalElement;
+  #generateChartButtonElement;
+  #labelRangeInputElement;
+  #valueRangeInputElement;
+
   static columnIndexByLabel = new Map(); // shared cache column index by label populated as they are found
   static columnLabelByIndex = new Map(); // shared cache column label by index populated as they are found
 
@@ -420,6 +426,27 @@ export class Spreadsheet {
     return italicHTMLButtonElement == null ? this.#createItalicHTMLButtonElement() : italicHTMLButtonElement;
   }
 
+  getInsertChartButtonElement() {
+    const insertChartButtonElement = this.#insertChartButtonElement;
+    return insertChartButtonElement == null ? this.#createInsertChartButtonElement() : insertChartButtonElement;
+  }
+
+  getGenerateChartButtonElement() {
+    const generateChartButtonElement = this.#generateChartButtonElement;
+    console.log(generateChartButtonElement)
+    return generateChartButtonElement == null ? this.#createGenerateChartButtonElement() : generateChartButtonElement;
+  }
+
+  getLabelRangeInputElement() {
+    const labelRangeInputElement = this.#labelRangeInputElement;
+    return labelRangeInputElement == null ? this.#createLabelRangeInputElement() : labelRangeInputElement;
+  }
+
+  getValueRangeInputElement() {
+    const valueRangeInputElement = this.#valueRangeInputElement;
+    return valueRangeInputElement == null ? this.#createValueRangeInputElement() : valueRangeInputElement;
+  }
+
   /**
    * @param {HTMLTableElement} htmlTableElement A standard <table> element
    * @returns {this} Spreadsheet
@@ -493,6 +520,50 @@ export class Spreadsheet {
     }
 
     this.#italicHTMLButtonElement = htmlButtonElement;
+
+    return this;
+  }
+
+  #setInsertChartButtonElement(htmlButtonElement) {
+    if (!(htmlButtonElement instanceof HTMLButtonElement)) {
+      throw new Error(`Invalid value: ${htmlButtonElement}`);
+    }
+  }
+
+  #setGenerateChartButtonElement(htmlButtonElement) {
+    if (!(htmlButtonElement instanceof HTMLButtonElement)) {
+      throw new Error(`Invalid value: ${htmlButtonElement}`);
+    }
+
+    this.#generateChartButtonElement = htmlButtonElement;
+
+    return this;
+  }
+
+  setLabelRangeInputElement(htmlInputElement) {
+    if (!(htmlInputElement instanceof HTMLInputElement)) {
+      throw new Error(`Invalid value for htmlInputElement: ${htmlInputElement}`);
+    }
+
+    if (this.#labelRangeInputElement instanceof HTMLInputElement) {
+      this.#labelRangeInputElement.replaceWith(htmlInputElement);
+    } else {
+      this.#labelRangeInputElement = htmlInputElement;
+    }
+
+    return this;
+  }
+
+  setValueRangeInputElement(htmlInputElement) {
+    if (!(htmlInputElement instanceof HTMLInputElement)) {
+      throw new Error(`Invalid value for htmlInputElement: ${htmlInputElement}`);
+    }
+
+    if (this.#valueRangeInputElement instanceof HTMLInputElement) {
+      this.#valueRangeInputElement.replaceWith(htmlInputElement);
+    } else {
+      this.#valueRangeInputElement = htmlInputElement;
+    }
 
     return this;
   }
@@ -658,6 +729,84 @@ export class Spreadsheet {
 
     this.#setItalicHTMLButtonElement(htmlButtonElement);
 
+    return htmlButtonElement;
+  }
+
+  #createInsertChartButtonElement() {
+    const htmlButtonElement = document.createElement("button");
+
+    htmlButtonElement.textContent = "Insert Chart";
+    Object.assign(htmlButtonElement.style, Spreadsheet.style.italicHTMLButtonElement);
+
+    htmlButtonElement.addEventListener("click", () => {
+
+    })
+
+    return htmlButtonElement;
+  }
+
+  #createLabelRangeInputElement() {
+    const htmlInputElement = document.createElement("input");
+
+    htmlInputElement.type = "text";
+    htmlInputElement.value = "";
+    htmlInputElement.placeholder = "e.g., A1:A5";
+
+
+    this.setLabelRangeInputElement(htmlInputElement);
+    return htmlInputElement;
+  }
+
+  #createValueRangeInputElement() {
+    const htmlInputElement = document.createElement("input");
+
+    htmlInputElement.type = "text";
+    htmlInputElement.value = "";
+    htmlInputElement.placeholder = "e.g., B1:B5";
+
+    this.setValueRangeInputElement(htmlInputElement);
+    return htmlInputElement;
+  }
+
+  #createGenerateChartButtonElement() {
+    const htmlButtonElement = document.createElement("button");
+    console.log("yurp")
+    htmlButtonElement.textContent = "Generate Chart";
+    Object.assign(htmlButtonElement.style, Spreadsheet.style.italicHTMLButtonElement);
+
+    htmlButtonElement.addEventListener("click" , () => {
+      const labelRange = this.#labelRangeInputElement.value;
+      const valueRange = this.#valueRangeInputElement.value;
+
+      const labelCells = Spreadsheet.getCellLabelsInRange(labelRange).map((label) => this.getCellByLabel(label));
+      const valueCells = Spreadsheet.getCellLabelsInRange(valueRange).map((label) => this.getCellByLabel(label));
+      console.log(valueCells);
+
+      const labels = labelCells.map((cell) => cell.getData().getValue());
+      const values = valueCells.map((cell) => Number(cell.getHTMLTableCellElement().innerHTML));
+
+      fetch("http://127.0.0.1:5000/generate-chart", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ labels, values }),
+      })
+        .then((res) => {
+          if (!res.ok) throw new Error("Server error");
+          return res.blob();
+        })
+        .then((blob) => {
+          const url = URL.createObjectURL(blob);
+          const img = document.createElement("img");
+          img.src = url;
+          document.getElementById("chart-container").innerHTML = `<img src="${url}">`;
+        })
+        .catch((err) => alert("Failed to generate chart: " + err.message));
+      
+      console.log(labels);
+      console.log(values);
+    })
+
+    this.#setGenerateChartButtonElement(htmlButtonElement);
     return htmlButtonElement;
   }
 }

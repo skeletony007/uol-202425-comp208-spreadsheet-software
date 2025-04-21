@@ -1,0 +1,54 @@
+from flask import Flask, request, jsonify, send_file
+from flask_cors import CORS
+import matplotlib.pyplot as plt
+import io 
+
+app = Flask(__name__)
+CORS(app)
+
+@app.route('/generate-chart', methods=["POST"])
+def generate_chart():
+    data = request.json
+    labels = data.get("labels", [])
+    values = data.get("values", [])
+
+    print(labels)
+    print(values)
+
+    # labels = ['A', 'B', 'C']
+    # values = [5, 4, 2]
+
+    if not labels or not values or len(labels) != len(values):
+        return {"error": "Invalid label/data format"}, 400
+
+    # Generate the plot
+    fig, ax = plt.subplots()
+    ax.bar(labels, values)
+    ax.set_title("Bar Chart")
+
+    # Save to in-memory file
+    buf = io.BytesIO()
+    plt.savefig(buf, format='png')
+    buf.seek(0)
+    plt.close(fig)
+
+    return send_file(buf, mimetype='image/png')
+
+@app.route('/test-chart')
+def test_chart():
+    labels = ['A', 'B', 'C']
+    values = [5, 10, 15]
+
+    fig, ax = plt.subplots()
+    ax.bar(labels, values)
+    ax.set_title("Test Bar Chart")
+
+    buf = io.BytesIO()
+    plt.savefig(buf, format='png')
+    buf.seek(0)
+    plt.close(fig)
+
+    return send_file(buf, mimetype='image/png')
+
+if __name__ == '__main__':
+    app.run(debug=True)
