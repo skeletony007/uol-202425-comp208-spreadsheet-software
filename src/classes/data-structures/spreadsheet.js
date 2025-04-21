@@ -835,20 +835,26 @@ export class Spreadsheet {
     chartContainer.appendChild(chartImg);
 
     let isDragging = false;
-    let offsetX, offsetY;
+    let dragStartX, dragStartY;
 
     chartContainer.addEventListener("mousedown", (e) => {
       isDragging = true;
-      offsetX = e.clientX - chartContainer.getBoundingClientRect().left;
-      offsetY = e.clientY - chartContainer.getBoundingClientRect().top;
+      dragStartX = e.clientX - chartContainer.offsetLeft;
+      dragStartY = e.clientY - chartContainer.offsetTop;
     });
 
     document.addEventListener("mousemove", (e) => {
       if (!isDragging) return;
-      chartContainer.style.left = `${e.clientX - offsetX}px`;
-      chartContainer.style.top = `${e.clientY - offsetY}px`;
+
+      const wrapper = document.getElementById("spreadsheet-wrapper");
+
+      const offsetX = e.clientX + wrapper.scrollLeft - dragStartX;
+      const offsetY = e.clientY + wrapper.scrollTop - dragStartY;
+
+      chartContainer.style.left = offsetX + "px";
+      chartContainer.style.top = offsetY + "px";
     });
-  
+
     document.addEventListener("mouseup", () => {
       isDragging = false;
     });
