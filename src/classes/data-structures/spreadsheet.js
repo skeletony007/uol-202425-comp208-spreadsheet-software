@@ -592,6 +592,8 @@ export class Spreadsheet {
       }
     });
 
+    this.#setHTMLTableElement(htmlTableElement);
+
     return htmlTableElement;
   }
 
