@@ -22,13 +22,17 @@
             <div id="chart-modal" class="chart-modal">
                 <label>Label Range: <input type="text" id="label-range-input" placeholder="e.g., A1:A5" /></label><br />
                 <label>Value Range: <input type="text" id="value-range-input" placeholder="e.g., B1:B5" /></label><br />
+                <label>Chart Type:</label>
+                <select id="chart-type">
+                    <option value="bar">Bar</option>
+                    <option value="line">Line</option>
+                    <option value="pie">Pie</option>
+                </select>
                 <button id="generate-chart">Generate Chart</button>
                 <button onclick="document.getElementById('chart-modal').style.display='none'">Cancel</button>
             </div>
-
         </div>
-        <div id="spreadsheet-wrapper" style="overflow: auto; position: relative;">
-
+        <div id="spreadsheet-wrapper" style="overflow: auto; position: relative">
             <div id="spreadsheet-container">
                 <table>
                     <thead>
@@ -36,8 +40,8 @@
                     </thead>
                     <tbody id="spreadsheet-body"></tbody>
                 </table>
-                <div id="chart-container"></div>    
+                <div id="chart-container"></div>
             </div>
-            </div>
+        </div>
     </body>
 </html>

@@ -797,9 +797,10 @@ export class Spreadsheet {
         labels.push(labelVal);
         values.push(value);
       }
+      const type = document.getElementById("chart-type").value;
 
       try {
-        const imgBlob = await this.fetchChartImage(labels, values);
+        const imgBlob = await this.fetchChartImage(labels, values, type);
         this.createNewChart(imgBlob);
       } catch (error) {
         alert("Error generating chart");
@@ -852,14 +853,14 @@ export class Spreadsheet {
     this.makeResizeable(chartContainer, chartImg);
   }
 
-  async fetchChartImage(labels, values) {
+  async fetchChartImage(labels, values, type) {
     const renderURL = "https://uol-202425-comp208-spreadsheet-software.onrender.com";
     const localhost = "127.0.0.1";
     try {
       const response = await fetch(`${renderURL}/generate-chart`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ labels, values }),
+        body: JSON.stringify({ labels, values, type }),
       });
 
       if (!response.ok) {
