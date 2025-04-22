@@ -800,7 +800,9 @@ export class Spreadsheet {
       console.log(labels);
       console.log(values);
 
-      fetch("http://127.0.0.1:5000/generate-chart", {
+      const renderURL = "https://uol-202425-comp208-spreadsheet-software.onrender.com"
+
+      fetch(`${renderURL}/generate-chart`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ labels, values }),
