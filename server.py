@@ -13,19 +13,21 @@ def generate_chart():
     data = request.json
     labels = data.get("labels", [])
     values = data.get("values", [])
-
-    print(labels)
-    print(values)
-
-    # labels = ['A', 'B', 'C']
-    # values = [5, 4, 2]
+    chart_type = data.get('type', 'bar')
 
     if not labels or not values or len(labels) != len(values):
         return {"error": "Invalid label/data format"}, 400
 
     # Generate the plot
     fig, ax = plt.subplots()
-    ax.bar(labels, values)
+    if chart_type == 'bar':
+        ax.bar(labels, values)
+    elif chart_type == 'line':
+        ax.plot(labels, values, marker='o')
+    elif chart_type == 'pie':
+        ax.pie(values, labels=labels, autopct="%1.1f%%")
+    else:
+        return "Unsupported plot type", 400
     ax.set_title("Bar Chart")
 
     # Save to in-memory file
