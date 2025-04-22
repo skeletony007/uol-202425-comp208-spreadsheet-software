@@ -434,7 +434,7 @@ export class Spreadsheet {
     return generateChartButtonElement == null ? this.#createGenerateChartButtonElement() : generateChartButtonElement;
   }
 
-  getLabelRangeInputElement() {
+  getChartTitleInputElement() {
     const chartTitleInputElement = this.#chartTitleInputElement;
     return chartTitleInputElement == null ? this.#createchartTitleInputElement() : chartTitleInputElement;
   }
