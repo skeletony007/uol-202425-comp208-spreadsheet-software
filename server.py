@@ -11,9 +11,10 @@ CORS(app)
 @app.route('/generate-chart', methods=["POST"])
 def generate_chart():
     data = request.json
+    title = data.get("chartTitle", "")
     labels = data.get("labels", [])
     values = data.get("values", [])
-    chart_type = data.get('type', 'bar')
+    chart_type = data.get("type", "bar")
 
     if not labels or not values or len(labels) != len(values):
         return {"error": "Invalid label/data format"}, 400
@@ -28,7 +29,7 @@ def generate_chart():
         ax.pie(values, labels=labels, autopct="%1.1f%%")
     else:
         return "Unsupported plot type", 400
-    ax.set_title("Chart :)")
+    ax.set_title(title)
 
     # Save to in-memory file
     buf = io.BytesIO()

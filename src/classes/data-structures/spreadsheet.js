@@ -42,6 +42,7 @@ export class Spreadsheet {
   #italicHTMLButtonElement;
 
   #generateChartButtonElement;
+  #chartTitleInputElement;
   #labelRangeInputElement;
   #valueRangeInputElement;
 
@@ -434,6 +435,11 @@ export class Spreadsheet {
   }
 
   getLabelRangeInputElement() {
+    const chartTitleInputElement = this.#chartTitleInputElement;
+    return chartTitleInputElement == null ? this.#createchartTitleInputElement() : chartTitleInputElement;
+  }
+
+  getLabelRangeInputElement() {
     const labelRangeInputElement = this.#labelRangeInputElement;
     return labelRangeInputElement == null ? this.#createLabelRangeInputElement() : labelRangeInputElement;
   }
@@ -531,6 +537,20 @@ export class Spreadsheet {
     }
 
     this.#generateChartButtonElement = htmlButtonElement;
+
+    return this;
+  }
+
+  setChartTitleInputElement(htmlInputElement) {
+    if (!(htmlInputElement instanceof HTMLInputElement)) {
+      throw new Error(`Invalid value for htmlInputElement: ${htmlInputElement}`);
+    }
+
+    if (this.#chartTitleInputElement instanceof HTMLInputElement) {
+      this.#chartTitleInputElement.replaceWith(htmlInputElement);
+    } else {
+      this.#chartTitleInputElement = htmlInputElement;
+    }
 
     return this;
   }
@@ -741,6 +761,17 @@ export class Spreadsheet {
     return htmlButtonElement;
   }
 
+  #createchartTitleInputElement() {
+    const htmlInputElement = document.createElement("input");
+
+    htmlInputElement.type = "text";
+    htmlInputElement.value = "";
+    htmlInputElement.placeholder = "e.g., Bar Chart";
+
+    this.setChartTitleInputElement(htmlInputElement);
+    return htmlInputElement;
+  }
+
   #createLabelRangeInputElement() {
     const htmlInputElement = document.createElement("input");
 
@@ -769,6 +800,7 @@ export class Spreadsheet {
     Object.assign(htmlButtonElement.style, Spreadsheet.style.italicHTMLButtonElement);
 
     htmlButtonElement.addEventListener("click", async () => {
+      const chartTitle = this.#chartTitleInputElement.value;
       const labelRange = this.#labelRangeInputElement.value;
       const valueRange = this.#valueRangeInputElement.value;
 
@@ -800,7 +832,7 @@ export class Spreadsheet {
       const type = document.getElementById("chart-type").value;
 
       try {
-        const imgBlob = await this.fetchChartImage(labels, values, type);
+        const imgBlob = await this.fetchChartImage(chartTitle, labels, values, type);
         this.createNewChart(imgBlob);
       } catch (error) {
         alert("Error generating chart");
@@ -853,14 +885,14 @@ export class Spreadsheet {
     this.makeResizeable(chartContainer, chartImg);
   }
 
-  async fetchChartImage(labels, values, type) {
+  async fetchChartImage(chartTitle, labels, values, type) {
     const renderURL = "https://uol-202425-comp208-spreadsheet-software.onrender.com";
     const localhost = "127.0.0.1";
     try {
       const response = await fetch(`${renderURL}/generate-chart`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ labels, values, type }),
+        body: JSON.stringify({ chartTitle, labels, values, type }),
       });
 
       if (!response.ok) {
