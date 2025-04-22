@@ -768,7 +768,7 @@ export class Spreadsheet {
     htmlButtonElement.textContent = "Generate Chart";
     Object.assign(htmlButtonElement.style, Spreadsheet.style.italicHTMLButtonElement);
 
-    htmlButtonElement.addEventListener("click", () => {
+    htmlButtonElement.addEventListener("click", async () => {
       const labelRange = this.#labelRangeInputElement.value;
       const valueRange = this.#valueRangeInputElement.value;
 
@@ -798,23 +798,13 @@ export class Spreadsheet {
         values.push(value);
       }
 
-      const renderURL = "https://uol-202425-comp208-spreadsheet-software.onrender.com";
-      const localhost = "127.0.0.1";
-
-      fetch(`${renderURL}/generate-chart`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ labels, values }),
-      })
-        .then((res) => {
-          if (!res.ok) throw new Error("Server error");
-          return res.blob();
-        })
-        .then((blob) => {
-          this.createNewChart(blob);
-        })
-        .catch((err) => alert("Failed to generate chart: " + err.message));
-
+      try {
+        const imgBlob = await this.fetchChartImage(labels, values);
+        this.createNewChart(imgBlob);
+      } catch (error) {
+        alert("Error generating chart");
+      }
+      
     });
 
     this.#setGenerateChartButtonElement(htmlButtonElement);
@@ -846,6 +836,27 @@ export class Spreadsheet {
     chartContainer.appendChild(chartImg);
     document.getElementById("spreadsheet-container").appendChild(chartContainer);
     this.makeDraggable(chartContainer);
+  }
+
+  async fetchChartImage(labels, values) {
+    const renderURL = "https://uol-202425-comp208-spreadsheet-software.onrender.com";
+    const localhost = "127.0.0.1";
+    try {
+      const response = await fetch(`${renderURL}/generate-chart`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ labels, values }),
+      });
+
+      if (!response.ok) {
+        throw new Error(`Server responded with status ${response.status}`);
+      }
+
+      return await response.blob();
+    } catch (error) {
+      console.error("Failed to generate chart:", error);
+      throw error;
+    }
   }
 
   makeDraggable(element) {
