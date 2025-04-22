@@ -797,10 +797,9 @@ export class Spreadsheet {
         labels.push(labelVal);
         values.push(value);
       }
-      console.log(labels);
-      console.log(values);
 
-      const renderURL = "https://uol-202425-comp208-spreadsheet-software.onrender.com"
+      const renderURL = "https://uol-202425-comp208-spreadsheet-software.onrender.com";
+      const localhost = "127.0.0.1";
 
       fetch(`${renderURL}/generate-chart`, {
         method: "POST",
@@ -812,13 +811,10 @@ export class Spreadsheet {
           return res.blob();
         })
         .then((blob) => {
-          const url = URL.createObjectURL(blob);
-          this.#chartImgElement.src = url;
+          this.createNewChart(blob);
         })
         .catch((err) => alert("Failed to generate chart: " + err.message));
 
-      console.log(labels);
-      console.log(values);
     });
 
     this.#setGenerateChartButtonElement(htmlButtonElement);
@@ -836,13 +832,30 @@ export class Spreadsheet {
 
     chartContainer.appendChild(chartImg);
 
+    return chartContainer;
+  }
+
+  createNewChart(imgBlob) {
+    const chartContainer = document.createElement("div");
+    chartContainer.classList.add("chart-container");
+
+    const chartImg = document.createElement("img");
+    chartImg.src = URL.createObjectURL(imgBlob);
+    chartImg.ondragstart = () => false;
+
+    chartContainer.appendChild(chartImg);
+    document.getElementById("spreadsheet-container").appendChild(chartContainer);
+    this.makeDraggable(chartContainer);
+  }
+
+  makeDraggable(element) {
     let isDragging = false;
     let dragStartX, dragStartY;
 
-    chartContainer.addEventListener("mousedown", (e) => {
+    element.addEventListener("mousedown", (e) => {
       isDragging = true;
-      dragStartX = e.clientX - chartContainer.offsetLeft;
-      dragStartY = e.clientY - chartContainer.offsetTop;
+      dragStartX = e.clientX - element.offsetLeft;
+      dragStartY = e.clientY - element.offsetTop;
     });
 
     document.addEventListener("mousemove", (e) => {
@@ -853,14 +866,12 @@ export class Spreadsheet {
       const offsetX = e.clientX + wrapper.scrollLeft - dragStartX;
       const offsetY = e.clientY + wrapper.scrollTop - dragStartY;
 
-      chartContainer.style.left = offsetX + "px";
-      chartContainer.style.top = offsetY + "px";
+      element.style.left = offsetX + "px";
+      element.style.top = offsetY + "px";
     });
 
     document.addEventListener("mouseup", () => {
       isDragging = false;
     });
-
-    return chartContainer;
   }
 }

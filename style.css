@@ -63,7 +63,7 @@ td:focus {
     z-index: 1000;
 }
 
-#chart-container {
+.chart-container {
     position: absolute;
     top: 100px;
     left: 100px;
