@@ -1,3 +1,4 @@
+import { Workbook, Spreadsheet } from "./classes/index.js";
 //#region initialise spreadsheets and formulaEngine
 
 // Create a new spreadsheet with a 27 by 1000 array of ""
@@ -10,12 +11,13 @@ const spreadsheet = new Spreadsheet(
 let currentSpreadsheet = spreadsheet
 
 // Coordinate the spreadsheets using a Workbook
-workbook = new Workbook([spreadsheet]);
+const workbook = new Workbook([spreadsheet]);
 
 //#endregion
 
 //#region toolbar
 let colorMenuIsToggled = false;
+
 function importData(data){
   let fullData = new Array(1000)
       .fill()
@@ -33,9 +35,7 @@ function importData(data){
   currentSpreadsheet = importedSheet;
   //Replace html elements
   document.getElementById("spreadsheet-container").children[1].remove();
-  document.getElementById("spreadsheet-container").appendChild(importedSheet.getHTMLTableElement())
-  document.getElementById("formula-bar").replaceWith(importedSheet.getFormulaBarHTMLInputElement());
-  document.getElementById("selection-bar").replaceWith(importedSheet.getSelectionBarHTMLInputElement());
+  replaceDOMElements(importedSheet);
 }
 
 
@@ -48,7 +48,7 @@ function toggleColorMenu(type){
     if (type === "background"){
       menu.setAttribute("data-bg-color-toggled", "true");
     }
-    if (type === "text"){
+    else if (type === "text"){
       menu.setAttribute("data-text-color-toggled", "true");
     }
     menu.style.display = "block";
@@ -102,13 +102,19 @@ function toggleItalic() {
   const selectedCells = currentSpreadsheet.getSelectedCells();
   selectedCells.forEach((cell) => cell.setIsItalic(!cell.getIsItalic()));
 }
-
-//#endregion
-
-document.addEventListener("DOMContentLoaded", () => {
+function replaceDOMElements(spreadsheet){
   document.getElementById("spreadsheet-container").appendChild(spreadsheet.getHTMLTableElement());
   document.getElementById("formula-bar").replaceWith(spreadsheet.getFormulaBarHTMLInputElement());
   document.getElementById("selection-bar").replaceWith(spreadsheet.getSelectionBarHTMLInputElement());
+  document.getElementById("bold-button").replaceWith(spreadsheet.getBoldHTMLButtonElement());
+  document.getElementById("italic-button").replaceWith(spreadsheet.getItalicHTMLButtonElement());
+}
+//#endregion
+
+document.addEventListener("DOMContentLoaded", () => {
+  replaceDOMElements(spreadsheet);
+  document.toggleColorMenu = toggleColorMenu;
+  document.changeColor = changeColor;
 
   const CSV = document.getElementById("csv");
   CSV.addEventListener("change", (event) => {

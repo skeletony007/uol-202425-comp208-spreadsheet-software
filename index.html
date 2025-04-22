@@ -5,7 +5,6 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <title>Spreadsheet Editor</title>
         <link rel="stylesheet" href="style.css" />
-
         <script type="module" src="src/script.js"></script>
     </head>
     <body>
@@ -13,11 +12,11 @@
             <label for="csv" class="custom-import-button">Import Data</label>
             <input type="file" id="csv" accept=".csv">
             <button id="export">Export Data</button>
-            <button onclick="toggleBold()"><b>B</b></button>
-            <button onclick="toggleItalic()"><i>I</i></button>
+            <button id="bold-button"><b>B</b></button>
+            <button id="italic-button"><i>I</i></button>
             <button onclick="toggleColorMenu('text')">🎨</button>
             <button onclick="toggleColorMenu('background')">bg</button>
-            <div id="colorMenu" data-text-color-toggled="false" data-bg-color-toggled="false" isToggled="false">
+            <div id="colorMenu" data-text-color-toggled="false" data-bg-color-toggled="false">
                 <button onclick="changeColor('black')" style="background-color: black"></button>
                 <button onclick="changeColor('white')" style="background-color: white; border: black 1px solid"></button>
                 <button onclick="changeColor('gray')" style="background-color: gray"></button>
