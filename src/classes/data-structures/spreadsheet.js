@@ -833,7 +833,15 @@ export class Spreadsheet {
     chartImg.src = URL.createObjectURL(imgBlob);
     chartImg.ondragstart = () => false;
 
+    const deleteButton = document.createElement("button");
+    deleteButton.textContent = "X";
+    deleteButton.classList.add("delete-chart-button");
+    deleteButton.addEventListener("click", () => {
+      chartContainer.remove();
+    })
+
     chartContainer.appendChild(chartImg);
+    chartContainer.appendChild(deleteButton);
     document.getElementById("spreadsheet-container").appendChild(chartContainer);
     this.makeDraggable(chartContainer);
   }

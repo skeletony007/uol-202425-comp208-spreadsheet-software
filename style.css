@@ -71,3 +71,17 @@ td:focus {
     z-index: 999;
     pointer-events: auto;
 }
+
+.delete-chart-button {
+  position: absolute;
+  top: 20px;
+  right: 15px;
+  background: red;
+  color: white;
+  border: none;
+  border-radius: 50%;
+  width: 20px;
+  height: 20px;
+  font-weight: bold;
+  cursor: pointer;
+}
