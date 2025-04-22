@@ -74,8 +74,8 @@ td:focus {
 
 .delete-chart-button {
   position: absolute;
-  top: 20px;
-  right: 15px;
+  top: 5%;
+  right: 3%;
   background: red;
   color: white;
   border: none;
@@ -85,3 +85,14 @@ td:focus {
   font-weight: bold;
   cursor: pointer;
 }
+
+.resize-handle {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 15px;
+    height: 15px;
+    background: #333;
+    cursor: se-resize;
+    z-index: 1000;
+  }

@@ -825,6 +825,7 @@ export class Spreadsheet {
     return chartContainer;
   }
 
+
   createNewChart(imgBlob) {
     const chartContainer = document.createElement("div");
     chartContainer.classList.add("chart-container");
@@ -840,10 +841,15 @@ export class Spreadsheet {
       chartContainer.remove();
     })
 
+    const resizeHandle = document.createElement("div");
+    resizeHandle.classList.add("resize-handle");
+
     chartContainer.appendChild(chartImg);
     chartContainer.appendChild(deleteButton);
+    chartContainer.appendChild(resizeHandle);
     document.getElementById("spreadsheet-container").appendChild(chartContainer);
     this.makeDraggable(chartContainer);
+    this.makeResizeable(chartContainer, chartImg);
   }
 
   async fetchChartImage(labels, values) {
@@ -872,6 +878,7 @@ export class Spreadsheet {
     let dragStartX, dragStartY;
 
     element.addEventListener("mousedown", (e) => {
+      if(e.target.classList.contains("resize-handle")) return;
       isDragging = true;
       dragStartX = e.clientX - element.offsetLeft;
       dragStartY = e.clientY - element.offsetTop;
@@ -891,6 +898,34 @@ export class Spreadsheet {
 
     document.addEventListener("mouseup", () => {
       isDragging = false;
+    });
+  }
+
+  makeResizeable(chartContainer, chartImg) {
+    const handle = chartContainer.querySelector(".resize-handle");
+
+    let startX, startY, startWidth;
+
+    handle.addEventListener("mousedown", (e) => {
+      e.preventDefault();
+      startX = e.clientX;
+      startY = e.clientY;
+      startWidth = chartImg.offsetWidth;
+  
+      const onMouseMove = (e) => {
+        const dx = e.clientX - startX;
+        const newWidth = Math.max(100, startWidth + dx); // minimum width
+        chartImg.style.width = `${newWidth}px`;
+        chartImg.style.height = "auto"; // maintain aspect ratio
+      };
+  
+      const onMouseUp = () => {
+        document.removeEventListener("mousemove", onMouseMove);
+        document.removeEventListener("mouseup", onMouseUp);
+      };
+  
+      document.addEventListener("mousemove", onMouseMove);
+      document.addEventListener("mouseup", onMouseUp);
     });
   }
 }
