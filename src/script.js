@@ -1,6 +1,5 @@
-import { Workbook, Spreadsheet } from "./classes/index.js";
-
 //#region initialise spreadsheets and formulaEngine
+
 // Create a new spreadsheet with a 27 by 1000 array of ""
 const spreadsheet = new Spreadsheet(
   "Sheet1",
@@ -110,8 +109,7 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("spreadsheet-container").appendChild(spreadsheet.getHTMLTableElement());
   document.getElementById("formula-bar").replaceWith(spreadsheet.getFormulaBarHTMLInputElement());
   document.getElementById("selection-bar").replaceWith(spreadsheet.getSelectionBarHTMLInputElement());
-  document.getElementById("bold-button").replaceWith(spreadsheet.getBoldHTMLButtonElement());
-  document.getElementById("italic-button").replaceWith(spreadsheet.getItalicHTMLButtonElement());
+
   const CSV = document.getElementById("csv");
   CSV.addEventListener("change", (event) => {
     const file = event.target.files[0];
