@@ -14,6 +14,7 @@ workbook = new Workbook([spreadsheet]);
 //#endregion
 
 //#region toolbar
+let colorMenuIsToggled = false;
 function importData(data){
   let fullData = new Array(1000)
       .fill()
@@ -36,19 +37,45 @@ function importData(data){
   document.getElementById("selection-bar").replaceWith(importedSheet.getSelectionBarHTMLInputElement());
 }
 
+
 function toggleColorMenu(type){
   let menu = document.getElementById("colorMenu");
-
-  if(type == "background"){
-    if(menu.getAttribute("data-bg-color-toggled") === "false"){
+  let bgToggle = menu.getAttribute("data-bg-color-toggled");
+  let textToggle = menu.getAttribute("data-text-color-toggled");
+  //Handles button press from closed menu
+  if (!colorMenuIsToggled) {
+    if (type === "background"){
       menu.setAttribute("data-bg-color-toggled", "true");
-      menu.style.display = "block";
     }
-  }
-  if(type == "text"){
-    if(menu.getAttribute("data-text-color-toggled") === "false"){
+    if (type === "text"){
       menu.setAttribute("data-text-color-toggled", "true");
-      menu.style.display = "block";
+    }
+    menu.style.display = "block";
+    colorMenuIsToggled = true;
+  }
+  //Handles button pressed when menu already open
+  else{
+    if (type === "background"){
+      if (bgToggle === "true") {
+        menu.setAttribute("data-bg-color-toggled", "false");
+        menu.style.display = "none";
+        colorMenuIsToggled = false;
+      }
+      if (textToggle === "true") {
+        menu.setAttribute("data-text-color-toggled", "false");
+        menu.setAttribute("data-bg-color-toggled", "true");
+      }
+    }
+    else if (type === "text"){
+      if (bgToggle === "true") {
+        menu.setAttribute("data-bg-color-toggled", "false");
+        menu.setAttribute("data-text-color-toggled", "true");
+      }
+      if (textToggle === "true") {
+        menu.setAttribute("data-text-color-toggled", "false");
+        menu.style.display = "none";
+        colorMenuIsToggled = false;
+      }
     }
   }
 }
@@ -57,13 +84,9 @@ function changeColor(color){
   const selectedCells = currentSpreadsheet.getSelectedCells();
   if(menu.getAttribute("data-text-color-toggled") === "true") {
     selectedCells.forEach((cell) => cell.setTextColor(color));
-    menu.setAttribute("data-text-color-toggled", "false");
-    menu.style.display = "none";
   }
   if(menu.getAttribute("data-bg-color-toggled") === "true") {
     selectedCells.forEach((cell) => cell.setBackgroundColor(color));
-    menu.setAttribute("data-bg-color-toggled", "false");
-    menu.style.display = "none";
   }
 }
 
