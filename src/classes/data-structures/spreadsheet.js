@@ -428,27 +428,47 @@ export class Spreadsheet {
     return italicHTMLButtonElement == null ? this.#createItalicHTMLButtonElement() : italicHTMLButtonElement;
   }
 
+  /**
+   * Lazily load the generate chart button element for this spreadsheet.
+   *
+   * @returns {HTMLButtonElement} A standard <button> element */
   getGenerateChartButtonElement() {
     const generateChartButtonElement = this.#generateChartButtonElement;
     console.log(generateChartButtonElement);
     return generateChartButtonElement == null ? this.#createGenerateChartButtonElement() : generateChartButtonElement;
   }
 
+  /**
+   * Lazily load the chart title input element for this spreadsheet.
+   *
+   * @returns {HTMLButtonElement} A standard <input> element */
   getChartTitleInputElement() {
     const chartTitleInputElement = this.#chartTitleInputElement;
     return chartTitleInputElement == null ? this.#createchartTitleInputElement() : chartTitleInputElement;
   }
 
+  /**
+   * Lazily load the label range input element for this spreadsheet.
+   *
+   * @returns {HTMLButtonElement} A standard <input> element */
   getLabelRangeInputElement() {
     const labelRangeInputElement = this.#labelRangeInputElement;
     return labelRangeInputElement == null ? this.#createLabelRangeInputElement() : labelRangeInputElement;
   }
 
+  /**
+   * Lazily load the value range input element for this spreadsheet.
+   *
+   * @returns {HTMLButtonElement} A standard <input> element */
   getValueRangeInputElement() {
     const valueRangeInputElement = this.#valueRangeInputElement;
     return valueRangeInputElement == null ? this.#createValueRangeInputElement() : valueRangeInputElement;
   }
 
+  /**
+   * Lazily load the chart container div element for this spreadsheet.
+   *
+   * @returns {HTMLButtonElement} A standard <div> element */
   getChartContainer() {
     const chartContainerElement = this.#chartContainerElement;
     return chartContainerElement == null ? this.#createChartContainerElement() : chartContainerElement;
@@ -531,6 +551,10 @@ export class Spreadsheet {
     return this;
   }
 
+  /**
+   * @param {HTMLButtonElement} htmlButtonElement A standard <button> element
+   * @returns {this} Spreadsheet
+   */
   #setGenerateChartButtonElement(htmlButtonElement) {
     if (!(htmlButtonElement instanceof HTMLButtonElement)) {
       throw new Error(`Invalid value: ${htmlButtonElement}`);
@@ -541,6 +565,10 @@ export class Spreadsheet {
     return this;
   }
 
+  /**
+   * @param {htmlInputElement} htmlInputElement A standard <input> element
+   * @returns {this} Spreadsheet
+   */
   setChartTitleInputElement(htmlInputElement) {
     if (!(htmlInputElement instanceof HTMLInputElement)) {
       throw new Error(`Invalid value for htmlInputElement: ${htmlInputElement}`);
@@ -555,6 +583,10 @@ export class Spreadsheet {
     return this;
   }
 
+  /**
+   * @param {htmlInputElement} htmlInputElement A standard <input> element
+   * @returns {this} Spreadsheet
+   */
   setLabelRangeInputElement(htmlInputElement) {
     if (!(htmlInputElement instanceof HTMLInputElement)) {
       throw new Error(`Invalid value for htmlInputElement: ${htmlInputElement}`);
@@ -569,6 +601,10 @@ export class Spreadsheet {
     return this;
   }
 
+  /**
+   * @param {htmlInputElement} htmlInputElement A standard <input> element
+   * @returns {this} Spreadsheet
+   */
   setValueRangeInputElement(htmlInputElement) {
     if (!(htmlInputElement instanceof HTMLInputElement)) {
       throw new Error(`Invalid value for htmlInputElement: ${htmlInputElement}`);
@@ -583,6 +619,10 @@ export class Spreadsheet {
     return this;
   }
 
+  /**
+   * @param {htmlDivElement} htmlDivElement A standard <div> element
+   * @returns {this} Spreadsheet
+   */
   setChartContainerElement(htmlDivElement) {
     if (!(htmlDivElement instanceof HTMLDivElement)) {
       throw new Error(`Invalid value for htmlDivElement: ${htmlDivElement}`);
@@ -763,6 +803,7 @@ export class Spreadsheet {
     return htmlButtonElement;
   }
 
+  /** @returns {HTMLInputElement} A standard <input> element */
   #createchartTitleInputElement() {
     const htmlInputElement = document.createElement("input");
 
@@ -774,6 +815,7 @@ export class Spreadsheet {
     return htmlInputElement;
   }
 
+  /** @returns {HTMLInputElement} A standard <input> element */
   #createLabelRangeInputElement() {
     const htmlInputElement = document.createElement("input");
 
@@ -785,6 +827,7 @@ export class Spreadsheet {
     return htmlInputElement;
   }
 
+  /** @returns {HTMLInputElement} A standard <input> element */
   #createValueRangeInputElement() {
     const htmlInputElement = document.createElement("input");
 
@@ -796,6 +839,7 @@ export class Spreadsheet {
     return htmlInputElement;
   }
 
+  /** @returns {HTMLButtonElement} A standard <button> element */
   #createGenerateChartButtonElement() {
     const htmlButtonElement = document.createElement("button");
     htmlButtonElement.textContent = "Generate Chart";
@@ -846,6 +890,7 @@ export class Spreadsheet {
     return htmlButtonElement;
   }
 
+  /** @returns {HTMLDivElement} A standard <div> element */
   #createChartContainerElement() {
     const chartContainer = document.createElement("div");
     chartContainer.id = "chart-container";
@@ -860,7 +905,16 @@ export class Spreadsheet {
     return chartContainer;
   }
 
-
+  /**
+   * Creates a new chart container element in the spreadsheet container nesting the given image.
+   * Chart container will include:
+   * - An image created by fetchChartImage()
+   * - A delete button to remove the entire element on click
+   * - A resize handle to allow users to resize the element (Preserves aspect ratio)
+   * The container is made draggable and resizable through helper methods makeDraggable() and makeResizable()
+   * 
+   * @param {*} imgBlob 
+   */
   createNewChart(imgBlob) {
     const chartContainer = document.createElement("div");
     chartContainer.classList.add("chart-container");
@@ -887,6 +941,17 @@ export class Spreadsheet {
     this.makeResizeable(chartContainer, chartImg);
   }
 
+  /**
+   * Sends a POST request to the chart generation server to create a chart image.
+   * Accepts all required chart meta data.
+   * 
+   * @param {*} chartTitle - The title of the chart, placed at the top of the image
+   * @param {*} labels - Array of labels (E.g. X-axis in bar charts, such as Jan, Feb, etc)
+   * @param {*} values - Array of numerical values (E.g. Y-axis in bar charts)
+   * @param {*} type -Type of chart to create (Bar, line, or pie)
+   * @returns {Promise<Blob>} A promise that resolves to the chart image as a blob
+   * @throws Will throw an error if the request fails, times out, or the server responds with an error
+   */
   async fetchChartImage(chartTitle, labels, values, type) {
     const renderURL = "https://uol-202425-comp208-spreadsheet-software.onrender.com";
     const localhost = "127.0.0.1";
@@ -908,6 +973,12 @@ export class Spreadsheet {
     }
   }
 
+  /**
+   * Enables drag functionality on an element
+   * Intended to be used solely with the chart container element
+   * 
+   * @param {HTMLElement} element - The element to make draggable
+   */
   makeDraggable(element) {
     let isDragging = false;
     let dragStartX, dragStartY;
@@ -936,6 +1007,12 @@ export class Spreadsheet {
     });
   }
 
+  /**
+   * Enables resize functionality for a chart container that preserves aspect ratio
+   * 
+   * @param {*} chartContainer - The chart container to make resizeable
+   * @param {*} chartImg - The chart image
+   */
   makeResizeable(chartContainer, chartImg) {
     const handle = chartContainer.querySelector(".resize-handle");
 
