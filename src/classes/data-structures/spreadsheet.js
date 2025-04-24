@@ -434,7 +434,6 @@ export class Spreadsheet {
    * @returns {HTMLButtonElement} A standard <button> element */
   getGenerateChartButtonElement() {
     const generateChartButtonElement = this.#generateChartButtonElement;
-    console.log(generateChartButtonElement);
     return generateChartButtonElement == null ? this.#createGenerateChartButtonElement() : generateChartButtonElement;
   }
 
