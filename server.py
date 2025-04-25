@@ -16,6 +16,9 @@ def generate_chart():
     values = data.get("values", [])
     chart_type = data.get("type", "bar")
 
+    print(labels)
+    print(values)
+
     if not labels or not values or len(labels) != len(values):
         return {"error": "Invalid label/data format"}, 400
 
@@ -26,6 +29,8 @@ def generate_chart():
     elif chart_type == 'line':
         ax.plot(labels, values, marker='o')
     elif chart_type == 'pie':
+        if sum(values) == 0:
+            return "Cannot generate pie chart with all zero or invalid values", 400
         ax.pie(values, labels=labels, autopct="%1.1f%%")
     else:
         return "Unsupported plot type", 400
