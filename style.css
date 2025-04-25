@@ -18,6 +18,7 @@ body {
     width: 100%;
     justify-content: center;
     border-bottom: 1px solid #ccc;
+    z-index: 60;
 }
 
 #toolbar button {
@@ -49,7 +50,9 @@ body {
 #spreadsheet-container {
     margin-top: 10px;
     overflow-x: auto;
-    width: 100%;
+    width: 90%;
+    max-width: 1400px;
+    position: relative;
 }
 
 table {
@@ -102,3 +105,49 @@ td:focus {
 .selected-cell {
 
 }
+
+#chart-modal {
+    display: none;
+    position: fixed;
+    top: 20%;
+    left: 50%;
+    transform: translate(-50%, -20%);
+    padding: 1rem;
+    background: white;
+    border: 1px solid #ccc;
+    z-index: 1000;
+}
+
+.chart-container {
+    position: absolute;
+    top: 100px;
+    left: 100px;
+    cursor: move;
+    z-index: 999;
+    pointer-events: auto;
+}
+
+.delete-chart-button {
+  position: absolute;
+  top: 5%;
+  right: 3%;
+  background: red;
+  color: white;
+  border: none;
+  border-radius: 50%;
+  width: 20px;
+  height: 20px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.resize-handle {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 15px;
+    height: 15px;
+    background: #333;
+    cursor: se-resize;
+    z-index: 1000;
+  }

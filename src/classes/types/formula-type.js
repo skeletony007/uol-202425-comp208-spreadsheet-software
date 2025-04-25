@@ -69,6 +69,7 @@ export class FormulaType extends DataType {
 
     const minMatch = formulaTypeValue.match(/^=MIN\(([A-Z]+\d+):([A-Z]+\d+)\)$/);
     if (minMatch) {
+      const spreadsheet = dataType.getCell().getColumn().getSpreadsheet();
       const labels = Spreadsheet.getCellLabelsInRange(`${minMatch[1]}:${minMatch[2]}`);
       const values = FormulaType.getNumericValuesFromLabels(labels, spreadsheet, dataType, visited, dataType.getCell());
 
@@ -78,6 +79,7 @@ export class FormulaType extends DataType {
 
     const maxMatch = formulaTypeValue.match(/^=MAX\(([A-Z]+\d+):([A-Z]+\d+)\)$/);
     if (maxMatch) {
+      const spreadsheet = dataType.getCell().getColumn().getSpreadsheet();
       const labels = Spreadsheet.getCellLabelsInRange(`${maxMatch[1]}:${maxMatch[2]}`);
       const values = FormulaType.getNumericValuesFromLabels(labels, spreadsheet, dataType, visited, dataType.getCell());
 

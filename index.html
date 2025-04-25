@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
     <head>
         <meta charset="UTF-8" />
@@ -45,16 +45,34 @@
             </div>
             <input type="text" id="selection-bar" />
             <input type="text" id="formula-bar" placeholder="Enter a formula or select a cell" />
+            <!-- Button to open modal -->
+            <button id="insert-chart-button">Insert Chart</button>
 
+            <!-- Modal -->
+            <div id="chart-modal" class="chart-modal">
+                <label>Chart Title: <input type="text" id="chart-title-input" placeholder="e.g., Bar Chart" /></label><br />
+                <label>Label Range: <input type="text" id="label-range-input" placeholder="e.g., A1:A5" /></label><br />
+                <label>Value Range: <input type="text" id="value-range-input" placeholder="e.g., B1:B5" /></label><br />
+                <label>Chart Type:</label>
+                <select id="chart-type">
+                    <option value="bar">Bar</option>
+                    <option value="line">Line</option>
+                    <option value="pie">Pie</option>
+                </select>
+                <button id="generate-chart">Generate Chart</button>
+                <button onclick="document.getElementById('chart-modal').style.display='none'">Cancel</button>
+            </div>
         </div>
-
-        <div id="spreadsheet-container">
-            <table id="table">
-                <thead>
-                    <tr id="column-headers"></tr>
-                </thead>
-                <tbody id="spreadsheet-body"></tbody>
-            </table>
+        <div id="spreadsheet-wrapper" style="overflow: auto; position: relative">
+            <div id="spreadsheet-container">
+                <table>
+                    <thead>
+                        <tr id="column-headers"></tr>
+                    </thead>
+                    <tbody id="spreadsheet-body"></tbody>
+                </table>
+                <div id="chart-container"></div>
+            </div>
         </div>
     </body>
 </html>

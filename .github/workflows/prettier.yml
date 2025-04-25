@@ -1,0 +1,12 @@
+name: Prettier check
+on: push
+jobs:
+  prettier:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+      - name: Install Prettier module (yarn-no-save)
+        run: yarn add --dev prettier --no-save
+      - name: Run prettier
+        run: yarn prettier . --check

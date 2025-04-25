@@ -313,6 +313,7 @@ export class Cell {
       console.log(this.#data);
     });
     htmlTableCellElement.addEventListener("dblclick", () => {
+      if (this.#getIsEditing()) return;
       this.#setIsEditing(true);
       htmlTableCellElement.textContent = this.getData().getValue();
       htmlTableCellElement.contentEditable = true;

@@ -108,6 +108,15 @@ function replaceDOMElements(spreadsheet){
   document.getElementById("selection-bar").replaceWith(spreadsheet.getSelectionBarHTMLInputElement());
   document.getElementById("bold-button").replaceWith(spreadsheet.getBoldHTMLButtonElement());
   document.getElementById("italic-button").replaceWith(spreadsheet.getItalicHTMLButtonElement());
+  document.getElementById("insert-chart-button").addEventListener("click", () => {
+    document.getElementById("chart-modal").style.display = "block";
+  });
+  document.getElementById("chart-title-input").replaceWith(spreadsheet.getChartTitleInputElement());
+  document.getElementById("label-range-input").replaceWith(spreadsheet.getLabelRangeInputElement());
+  document.getElementById("value-range-input").replaceWith(spreadsheet.getValueRangeInputElement());
+
+  document.getElementById("generate-chart").replaceWith(spreadsheet.getGenerateChartButtonElement());
+  document.getElementById("chart-container").replaceWith(spreadsheet.getChartContainer());
 }
 //#endregion
 

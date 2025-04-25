@@ -41,6 +41,14 @@ export class Spreadsheet {
   #boldHTMLButtonElement;
   #italicHTMLButtonElement;
 
+  #generateChartButtonElement;
+  #chartTitleInputElement;
+  #labelRangeInputElement;
+  #valueRangeInputElement;
+
+  #chartContainerElement;
+  #chartImgElement;
+
   static columnIndexByLabel = new Map(); // shared cache column index by label populated as they are found
   static columnLabelByIndex = new Map(); // shared cache column label by index populated as they are found
 
@@ -423,6 +431,51 @@ export class Spreadsheet {
   }
 
   /**
+   * Lazily load the generate chart button element for this spreadsheet.
+   *
+   * @returns {HTMLButtonElement} A standard <button> element */
+  getGenerateChartButtonElement() {
+    const generateChartButtonElement = this.#generateChartButtonElement;
+    return generateChartButtonElement == null ? this.#createGenerateChartButtonElement() : generateChartButtonElement;
+  }
+
+  /**
+   * Lazily load the chart title input element for this spreadsheet.
+   *
+   * @returns {HTMLButtonElement} A standard <input> element */
+  getChartTitleInputElement() {
+    const chartTitleInputElement = this.#chartTitleInputElement;
+    return chartTitleInputElement == null ? this.#createchartTitleInputElement() : chartTitleInputElement;
+  }
+
+  /**
+   * Lazily load the label range input element for this spreadsheet.
+   *
+   * @returns {HTMLButtonElement} A standard <input> element */
+  getLabelRangeInputElement() {
+    const labelRangeInputElement = this.#labelRangeInputElement;
+    return labelRangeInputElement == null ? this.#createLabelRangeInputElement() : labelRangeInputElement;
+  }
+
+  /**
+   * Lazily load the value range input element for this spreadsheet.
+   *
+   * @returns {HTMLButtonElement} A standard <input> element */
+  getValueRangeInputElement() {
+    const valueRangeInputElement = this.#valueRangeInputElement;
+    return valueRangeInputElement == null ? this.#createValueRangeInputElement() : valueRangeInputElement;
+  }
+
+  /**
+   * Lazily load the chart container div element for this spreadsheet.
+   *
+   * @returns {HTMLButtonElement} A standard <div> element */
+  getChartContainer() {
+    const chartContainerElement = this.#chartContainerElement;
+    return chartContainerElement == null ? this.#createChartContainerElement() : chartContainerElement;
+  }
+
+  /**
    * @param {HTMLTableElement} htmlTableElement A standard <table> element
    * @returns {this} Spreadsheet
    */
@@ -495,6 +548,92 @@ export class Spreadsheet {
     }
 
     this.#italicHTMLButtonElement = htmlButtonElement;
+
+    return this;
+  }
+
+  /**
+   * @param {HTMLButtonElement} htmlButtonElement A standard <button> element
+   * @returns {this} Spreadsheet
+   */
+  #setGenerateChartButtonElement(htmlButtonElement) {
+    if (!(htmlButtonElement instanceof HTMLButtonElement)) {
+      throw new Error(`Invalid value: ${htmlButtonElement}`);
+    }
+
+    this.#generateChartButtonElement = htmlButtonElement;
+
+    return this;
+  }
+
+  /**
+   * @param {htmlInputElement} htmlInputElement A standard <input> element
+   * @returns {this} Spreadsheet
+   */
+  setChartTitleInputElement(htmlInputElement) {
+    if (!(htmlInputElement instanceof HTMLInputElement)) {
+      throw new Error(`Invalid value for htmlInputElement: ${htmlInputElement}`);
+    }
+
+    if (this.#chartTitleInputElement instanceof HTMLInputElement) {
+      this.#chartTitleInputElement.replaceWith(htmlInputElement);
+    } else {
+      this.#chartTitleInputElement = htmlInputElement;
+    }
+
+    return this;
+  }
+
+  /**
+   * @param {htmlInputElement} htmlInputElement A standard <input> element
+   * @returns {this} Spreadsheet
+   */
+  setLabelRangeInputElement(htmlInputElement) {
+    if (!(htmlInputElement instanceof HTMLInputElement)) {
+      throw new Error(`Invalid value for htmlInputElement: ${htmlInputElement}`);
+    }
+
+    if (this.#labelRangeInputElement instanceof HTMLInputElement) {
+      this.#labelRangeInputElement.replaceWith(htmlInputElement);
+    } else {
+      this.#labelRangeInputElement = htmlInputElement;
+    }
+
+    return this;
+  }
+
+  /**
+   * @param {htmlInputElement} htmlInputElement A standard <input> element
+   * @returns {this} Spreadsheet
+   */
+  setValueRangeInputElement(htmlInputElement) {
+    if (!(htmlInputElement instanceof HTMLInputElement)) {
+      throw new Error(`Invalid value for htmlInputElement: ${htmlInputElement}`);
+    }
+
+    if (this.#valueRangeInputElement instanceof HTMLInputElement) {
+      this.#valueRangeInputElement.replaceWith(htmlInputElement);
+    } else {
+      this.#valueRangeInputElement = htmlInputElement;
+    }
+
+    return this;
+  }
+
+  /**
+   * @param {htmlDivElement} htmlDivElement A standard <div> element
+   * @returns {this} Spreadsheet
+   */
+  setChartContainerElement(htmlDivElement) {
+    if (!(htmlDivElement instanceof HTMLDivElement)) {
+      throw new Error(`Invalid value for htmlDivElement: ${htmlDivElement}`);
+    }
+
+    if (this.#chartContainerElement instanceof HTMLDivElement) {
+      this.#chartContainerElement.replaceWith(htmlDivElement);
+    } else {
+      this.#chartContainerElement = htmlDivElement;
+    }
 
     return this;
   }
@@ -594,6 +733,8 @@ export class Spreadsheet {
       }
     });
 
+    this.#setHTMLTableElement(htmlTableElement);
+
     return htmlTableElement;
   }
 
@@ -667,5 +808,243 @@ export class Spreadsheet {
     this.#setItalicHTMLButtonElement(htmlButtonElement);
 
     return htmlButtonElement;
+  }
+
+  /** @returns {HTMLInputElement} A standard <input> element */
+  #createchartTitleInputElement() {
+    const htmlInputElement = document.createElement("input");
+
+    htmlInputElement.type = "text";
+    htmlInputElement.value = "";
+    htmlInputElement.placeholder = "e.g., Bar Chart";
+
+    this.setChartTitleInputElement(htmlInputElement);
+    return htmlInputElement;
+  }
+
+  /** @returns {HTMLInputElement} A standard <input> element */
+  #createLabelRangeInputElement() {
+    const htmlInputElement = document.createElement("input");
+
+    htmlInputElement.type = "text";
+    htmlInputElement.value = "";
+    htmlInputElement.placeholder = "e.g., A1:A5";
+
+    this.setLabelRangeInputElement(htmlInputElement);
+    return htmlInputElement;
+  }
+
+  /** @returns {HTMLInputElement} A standard <input> element */
+  #createValueRangeInputElement() {
+    const htmlInputElement = document.createElement("input");
+
+    htmlInputElement.type = "text";
+    htmlInputElement.value = "";
+    htmlInputElement.placeholder = "e.g., B1:B5";
+
+    this.setValueRangeInputElement(htmlInputElement);
+    return htmlInputElement;
+  }
+
+  /** @returns {HTMLButtonElement} A standard <button> element */
+  #createGenerateChartButtonElement() {
+    const htmlButtonElement = document.createElement("button");
+    htmlButtonElement.textContent = "Generate Chart";
+    Object.assign(htmlButtonElement.style, Spreadsheet.style.italicHTMLButtonElement);
+
+    htmlButtonElement.addEventListener("click", async () => {
+      const chartTitle = this.#chartTitleInputElement.value;
+      const labelRange = this.#labelRangeInputElement.value;
+      const valueRange = this.#valueRangeInputElement.value;
+
+      const labelCells = Spreadsheet.getCellLabelsInRange(labelRange).map((label) => this.getCellByLabel(label));
+      const valueCells = Spreadsheet.getCellLabelsInRange(valueRange).map((label) => this.getCellByLabel(label));
+
+      if (labelCells.length !== valueCells.length) {
+        alert("Labels and values must have equal amounts");
+        return;
+      }
+
+      const labels = [];
+      const values = [];
+      for (let i = 0; i < labelCells.length; i++) {
+        const labelVal = labelCells[i].getData().getValue();
+        const valueCell = valueCells[i];
+        const valueData = valueCells[i].getData();
+
+        const valueEval =
+          valueData.constructor.name === "FormulaType"
+            ? parseFloat(valueCell.getHTMLTableCellElement().innerHTML)
+            : parseFloat(valueData.getValue());
+
+        const value = isNaN(valueEval) ? 0 : valueEval;
+
+        labels.push(labelVal);
+        values.push(value);
+      }
+      const type = document.getElementById("chart-type").value;
+
+      try {
+        const imgBlob = await this.fetchChartImage(chartTitle, labels, values, type);
+        this.createNewChart(imgBlob);
+      } catch (error) {
+        alert("Error generating chart");
+      }
+      
+    });
+
+    this.#setGenerateChartButtonElement(htmlButtonElement);
+    return htmlButtonElement;
+  }
+
+  /** @returns {HTMLDivElement} A standard <div> element */
+  #createChartContainerElement() {
+    const chartContainer = document.createElement("div");
+    chartContainer.id = "chart-container";
+
+    const chartImg = document.createElement("img");
+    chartImg.id = "chart-image";
+    chartImg.ondragstart = () => false;
+    this.#chartImgElement = chartImg;
+
+    chartContainer.appendChild(chartImg);
+
+    return chartContainer;
+  }
+
+  /**
+   * Creates a new chart container element in the spreadsheet container nesting the given image.
+   * Chart container will include:
+   * - An image created by fetchChartImage()
+   * - A delete button to remove the entire element on click
+   * - A resize handle to allow users to resize the element (Preserves aspect ratio)
+   * The container is made draggable and resizable through helper methods makeDraggable() and makeResizable()
+   * 
+   * @param {*} imgBlob 
+   */
+  createNewChart(imgBlob) {
+    const chartContainer = document.createElement("div");
+    chartContainer.classList.add("chart-container");
+
+    const chartImg = document.createElement("img");
+    chartImg.src = URL.createObjectURL(imgBlob);
+    chartImg.ondragstart = () => false;
+
+    const deleteButton = document.createElement("button");
+    deleteButton.textContent = "X";
+    deleteButton.classList.add("delete-chart-button");
+    deleteButton.addEventListener("click", () => {
+      chartContainer.remove();
+    })
+
+    const resizeHandle = document.createElement("div");
+    resizeHandle.classList.add("resize-handle");
+
+    chartContainer.appendChild(chartImg);
+    chartContainer.appendChild(deleteButton);
+    chartContainer.appendChild(resizeHandle);
+    document.getElementById("spreadsheet-container").appendChild(chartContainer);
+    this.makeDraggable(chartContainer);
+    this.makeResizeable(chartContainer, chartImg);
+  }
+
+  /**
+   * Sends a POST request to the chart generation server to create a chart image.
+   * Accepts all required chart meta data.
+   * 
+   * @param {*} chartTitle - The title of the chart, placed at the top of the image
+   * @param {*} labels - Array of labels (E.g. X-axis in bar charts, such as Jan, Feb, etc)
+   * @param {*} values - Array of numerical values (E.g. Y-axis in bar charts)
+   * @param {*} type -Type of chart to create (Bar, line, or pie)
+   * @returns {Promise<Blob>} A promise that resolves to the chart image as a blob
+   * @throws Will throw an error if the request fails, times out, or the server responds with an error
+   */
+  async fetchChartImage(chartTitle, labels, values, type) {
+    const renderURL = "https://uol-202425-comp208-spreadsheet-software.onrender.com";
+    const localhost = "127.0.0.1";
+    try {
+      const response = await fetch(`${renderURL}/generate-chart`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ chartTitle, labels, values, type }),
+      });
+
+      if (!response.ok) {
+        throw new Error(`Server responded with status ${response.status}`);
+      }
+
+      return await response.blob();
+    } catch (error) {
+      console.error("Failed to generate chart:", error);
+      throw error;
+    }
+  }
+
+  /**
+   * Enables drag functionality on an element
+   * Intended to be used solely with the chart container element
+   * 
+   * @param {HTMLElement} element - The element to make draggable
+   */
+  makeDraggable(element) {
+    let isDragging = false;
+    let dragStartX, dragStartY;
+
+    element.addEventListener("mousedown", (e) => {
+      if(e.target.classList.contains("resize-handle")) return;
+      isDragging = true;
+      dragStartX = e.clientX - element.offsetLeft;
+      dragStartY = e.clientY - element.offsetTop;
+    });
+
+    document.addEventListener("mousemove", (e) => {
+      if (!isDragging) return;
+
+      const wrapper = document.getElementById("spreadsheet-wrapper");
+
+      const offsetX = e.clientX + wrapper.scrollLeft - dragStartX;
+      const offsetY = e.clientY + wrapper.scrollTop - dragStartY;
+
+      element.style.left = offsetX + "px";
+      element.style.top = offsetY + "px";
+    });
+
+    document.addEventListener("mouseup", () => {
+      isDragging = false;
+    });
+  }
+
+  /**
+   * Enables resize functionality for a chart container that preserves aspect ratio
+   * 
+   * @param {*} chartContainer - The chart container to make resizeable
+   * @param {*} chartImg - The chart image
+   */
+  makeResizeable(chartContainer, chartImg) {
+    const handle = chartContainer.querySelector(".resize-handle");
+
+    let startX, startY, startWidth;
+
+    handle.addEventListener("mousedown", (e) => {
+      e.preventDefault();
+      startX = e.clientX;
+      startY = e.clientY;
+      startWidth = chartImg.offsetWidth;
+  
+      const onMouseMove = (e) => {
+        const dx = e.clientX - startX;
+        const newWidth = Math.max(100, startWidth + dx); // minimum width
+        chartImg.style.width = `${newWidth}px`;
+        chartImg.style.height = "auto"; // maintain aspect ratio
+      };
+  
+      const onMouseUp = () => {
+        document.removeEventListener("mousemove", onMouseMove);
+        document.removeEventListener("mouseup", onMouseUp);
+      };
+  
+      document.addEventListener("mousemove", onMouseMove);
+      document.addEventListener("mouseup", onMouseUp);
+    });
   }
 }
