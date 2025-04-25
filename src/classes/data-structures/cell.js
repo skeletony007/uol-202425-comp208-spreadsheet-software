@@ -32,6 +32,8 @@ export class Cell {
 
   #isBold = false;
   #isItalic = false;
+  #textColor = "black";
+  #backgroundColor = "white";
 
   /** @type {boolean} */
   #isEditing = false;
@@ -177,6 +179,18 @@ export class Cell {
     return this;
   }
 
+  setTextColor(textColor) {
+    this.#textColor = textColor;
+    this.renderTextColour(textColor);
+    return this;
+  }
+
+  setBackgroundColor(backgroundColor) {
+    this.#backgroundColor = backgroundColor;
+    this.renderCellColour(backgroundColor);
+    return this;
+  }
+
   /**
    * Used to limit {@link Cell#renderCell} while editing in the UI.
    *
@@ -232,6 +246,10 @@ export class Cell {
   getHTMLTableCellElement() {
     const htmlTableCellElement = this.#htmlTableCellElement;
     return htmlTableCellElement == null ? this.#createHTMLTableCellElement() : htmlTableCellElement;
+  }
+
+  getBackgroundColor() {
+    return this.#backgroundColor;
   }
 
   /**
@@ -292,6 +310,7 @@ export class Cell {
     htmlTableCellElement.addEventListener("click", () => {
       this.getColumn().getSpreadsheet().setSelectedCells([this]);
       this.getColumn().getSpreadsheet().setFormulaBarHTMLInputElement(this.#getFormulaBarHTMLInputElement());
+      console.log(this.#data);
     });
     htmlTableCellElement.addEventListener("dblclick", () => {
       if (this.#getIsEditing()) return;
@@ -362,9 +381,18 @@ export class Cell {
     } else {
       Object.assign(htmlTableCellElement.style, Cell.style.htmlTableCellElementResetItalic);
     }
-
     htmlTableCellElement.textContent = data instanceof FormulaType ? FormulaType.evaluate(data) : data.getValue();
 
+    return this;
+  }
+  renderTextColour(color) {
+    const htmlTableCellElement = this.getHTMLTableCellElement();
+    htmlTableCellElement.style.color = color;
+    return this;
+  }
+  renderCellColour(color) {
+    const htmlTableCellElement = this.getHTMLTableCellElement();
+    htmlTableCellElement.style.backgroundColor = color;
     return this;
   }
 }

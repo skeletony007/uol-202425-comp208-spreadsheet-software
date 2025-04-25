@@ -5,9 +5,12 @@ body {
     display: flex;
     flex-direction: column;
     align-items: center;
+    overflow-x: hidden;
 }
 
 #toolbar {
+    position: sticky;
+    top: 0;
     display: flex;
     gap: 10px;
     padding: 10px;
@@ -15,13 +18,40 @@ body {
     width: 100%;
     justify-content: center;
     border-bottom: 1px solid #ccc;
+    z-index: 60;
+}
+
+#toolbar button {
+    background-color: white;
+    border: 1px gray solid;
+}
+
+#toolbar button:hover{
+    background-color: lightgray;
+}
+
+#csv{
+    display: none;
+}
+
+.custom-import-button{
+    background-color: white;
+    border: 1px gray solid;
+    font-family: arial, sans-serif;
+    font-size: 0.8em;
+    padding-top: 4px;
+    padding-left: 4px;
+    padding-right: 4px;
+}
+.custom-import-button:hover{
+    background-color: lightgray;
 }
 
 #spreadsheet-container {
     margin-top: 10px;
     overflow-x: auto;
     width: 90%;
-    max-width: 1000px;
+    max-width: 1400px;
     position: relative;
 }
 
@@ -47,8 +77,33 @@ td:focus {
     outline: 2px solid blue;
 }
 
+#colorButton{
+
+}
+
+#colorMenu{
+    display: none;
+    position: absolute;
+    background-color: #f9f9f9;
+    min-width: 160px;
+    box-shadow: 0px 8px 16px 0px;
+    padding: 12px 16px;
+    margin-top: 25px;
+    margin-left: -100px;
+}
+#colorMenu button{
+    border: none;
+    width: 20px;
+    height: 20px;
+}
+
+#formula-bar{
+    width: 185px;
+}
+
+
 .selected-cell {
-    background-color: rgba(100, 150, 255, 0.3);
+
 }
 
 #chart-modal {

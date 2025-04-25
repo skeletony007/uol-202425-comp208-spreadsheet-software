@@ -1,3 +1,5 @@
 - Fix issues with date data type parse() method
 - Consider clearing DependencyGraph lazily instead of synchronously
 - Fix double click re-selects cell, it should select all text content
+
+- Add CSV file error checking (bad file, quotes, escaped character)
