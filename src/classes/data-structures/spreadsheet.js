@@ -762,7 +762,7 @@ export class Spreadsheet {
 
     htmlInputElement.type = "text"; // not the data type from this code! (all cell input looks like text)
     htmlInputElement.value = "";
-    htmlInputElement.id = "selection-bar"
+    htmlInputElement.id = "selection-bar";
 
     htmlInputElement.addEventListener("blur", () => this.#inputSelection(htmlInputElement.value));
     htmlInputElement.addEventListener("keydown", (e) => {
@@ -890,7 +890,6 @@ export class Spreadsheet {
       } catch (error) {
         alert("Error generating chart");
       }
-      
     });
 
     this.#setGenerateChartButtonElement(htmlButtonElement);
@@ -919,8 +918,8 @@ export class Spreadsheet {
    * - A delete button to remove the entire element on click
    * - A resize handle to allow users to resize the element (Preserves aspect ratio)
    * The container is made draggable and resizable through helper methods makeDraggable() and makeResizable()
-   * 
-   * @param {*} imgBlob 
+   *
+   * @param {*} imgBlob
    */
   createNewChart(imgBlob) {
     const chartContainer = document.createElement("div");
@@ -935,7 +934,7 @@ export class Spreadsheet {
     deleteButton.classList.add("delete-chart-button");
     deleteButton.addEventListener("click", () => {
       chartContainer.remove();
-    })
+    });
 
     const resizeHandle = document.createElement("div");
     resizeHandle.classList.add("resize-handle");
@@ -951,7 +950,7 @@ export class Spreadsheet {
   /**
    * Sends a POST request to the chart generation server to create a chart image.
    * Accepts all required chart meta data.
-   * 
+   *
    * @param {*} chartTitle - The title of the chart, placed at the top of the image
    * @param {*} labels - Array of labels (E.g. X-axis in bar charts, such as Jan, Feb, etc)
    * @param {*} values - Array of numerical values (E.g. Y-axis in bar charts)
@@ -983,7 +982,7 @@ export class Spreadsheet {
   /**
    * Enables drag functionality on an element
    * Intended to be used solely with the chart container element
-   * 
+   *
    * @param {HTMLElement} element - The element to make draggable
    */
   makeDraggable(element) {
@@ -991,7 +990,7 @@ export class Spreadsheet {
     let dragStartX, dragStartY;
 
     element.addEventListener("mousedown", (e) => {
-      if(e.target.classList.contains("resize-handle")) return;
+      if (e.target.classList.contains("resize-handle")) return;
       isDragging = true;
       dragStartX = e.clientX - element.offsetLeft;
       dragStartY = e.clientY - element.offsetTop;
@@ -1016,7 +1015,7 @@ export class Spreadsheet {
 
   /**
    * Enables resize functionality for a chart container that preserves aspect ratio
-   * 
+   *
    * @param {*} chartContainer - The chart container to make resizeable
    * @param {*} chartImg - The chart image
    */
@@ -1030,19 +1029,19 @@ export class Spreadsheet {
       startX = e.clientX;
       startY = e.clientY;
       startWidth = chartImg.offsetWidth;
-  
+
       const onMouseMove = (e) => {
         const dx = e.clientX - startX;
         const newWidth = Math.max(100, startWidth + dx); // minimum width
         chartImg.style.width = `${newWidth}px`;
         chartImg.style.height = "auto"; // maintain aspect ratio
       };
-  
+
       const onMouseUp = () => {
         document.removeEventListener("mousemove", onMouseMove);
         document.removeEventListener("mouseup", onMouseUp);
       };
-  
+
       document.addEventListener("mousemove", onMouseMove);
       document.addEventListener("mouseup", onMouseUp);
     });

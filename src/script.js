@@ -8,7 +8,7 @@ const spreadsheet = new Spreadsheet(
     .fill()
     .map(() => Array(27).fill("")),
 );
-let currentSpreadsheet = spreadsheet
+let currentSpreadsheet = spreadsheet;
 
 // Coordinate the spreadsheets using a Workbook
 const workbook = new Workbook([spreadsheet]);
@@ -18,45 +18,41 @@ const workbook = new Workbook([spreadsheet]);
 //#region toolbar
 let colorMenuIsToggled = false;
 
-function importData(data){
-  let fullData = new Array(1000)
-      .fill()
-      .map(() => Array(27).fill(""));
+function importData(data) {
+  let fullData = new Array(1000).fill().map(() => Array(27).fill(""));
   console.log(data);
-  for(let i=0; i < data.length; i++){
-    for(let j = 0; j < data[0].length; j++){
-      if(fullData[i][j] != undefined) {
+  for (let i = 0; i < data.length; i++) {
+    for (let j = 0; j < data[0].length; j++) {
+      if (fullData[i][j] != undefined) {
         fullData[i][j] = data[i][j];
       }
     }
   }
   const importedSheet = new Spreadsheet("Imported Sheet", fullData);
-  workbook.setSpreadsheets([importedSheet])
+  workbook.setSpreadsheets([importedSheet]);
   currentSpreadsheet = importedSheet;
   //Replace html elements
   document.getElementById("spreadsheet-container").children[1].remove();
   replaceDOMElements(importedSheet);
 }
 
-
-function toggleColorMenu(type){
+function toggleColorMenu(type) {
   let menu = document.getElementById("colorMenu");
   let bgToggle = menu.getAttribute("data-bg-color-toggled");
   let textToggle = menu.getAttribute("data-text-color-toggled");
   //Handles button press from closed menu
   if (!colorMenuIsToggled) {
-    if (type === "background"){
+    if (type === "background") {
       menu.setAttribute("data-bg-color-toggled", "true");
-    }
-    else if (type === "text"){
+    } else if (type === "text") {
       menu.setAttribute("data-text-color-toggled", "true");
     }
     menu.style.display = "block";
     colorMenuIsToggled = true;
   }
   //Handles button pressed when menu already open
-  else{
-    if (type === "background"){
+  else {
+    if (type === "background") {
       if (bgToggle === "true") {
         menu.setAttribute("data-bg-color-toggled", "false");
         menu.style.display = "none";
@@ -66,8 +62,7 @@ function toggleColorMenu(type){
         menu.setAttribute("data-text-color-toggled", "false");
         menu.setAttribute("data-bg-color-toggled", "true");
       }
-    }
-    else if (type === "text"){
+    } else if (type === "text") {
       if (bgToggle === "true") {
         menu.setAttribute("data-bg-color-toggled", "false");
         menu.setAttribute("data-text-color-toggled", "true");
@@ -80,13 +75,13 @@ function toggleColorMenu(type){
     }
   }
 }
-function changeColor(color){
+function changeColor(color) {
   let menu = document.getElementById("colorMenu");
   const selectedCells = currentSpreadsheet.getSelectedCells();
-  if(menu.getAttribute("data-text-color-toggled") === "true") {
+  if (menu.getAttribute("data-text-color-toggled") === "true") {
     selectedCells.forEach((cell) => cell.setTextColor(color));
   }
-  if(menu.getAttribute("data-bg-color-toggled") === "true") {
+  if (menu.getAttribute("data-bg-color-toggled") === "true") {
     selectedCells.forEach((cell) => cell.setBackgroundColor(color));
   }
 }
@@ -102,7 +97,7 @@ function toggleItalic() {
   const selectedCells = currentSpreadsheet.getSelectedCells();
   selectedCells.forEach((cell) => cell.setIsItalic(!cell.getIsItalic()));
 }
-function replaceDOMElements(spreadsheet){
+function replaceDOMElements(spreadsheet) {
   document.getElementById("spreadsheet-container").appendChild(spreadsheet.getHTMLTableElement());
   document.getElementById("formula-bar").replaceWith(spreadsheet.getFormulaBarHTMLInputElement());
   document.getElementById("selection-bar").replaceWith(spreadsheet.getSelectionBarHTMLInputElement());
@@ -131,21 +126,19 @@ document.addEventListener("DOMContentLoaded", () => {
     let fileReader = new FileReader();
     fileReader.onload = (e) => {
       const fileContent = e.target.result;
-      const split = fileContent.split('\n').map(row => row.split(','));
+      const split = fileContent.split("\n").map((row) => row.split(","));
       console.log(split);
-      for(let i = 0; i < split.length; i++) {
+      for (let i = 0; i < split.length; i++) {
         for (let j = 0; j < split[0].length; j++) {
-          if(split[i][j] != undefined){
+          if (split[i][j] != undefined) {
             split[i][j] = split[i][j].trim().replace(/\r+/g, "");
           }
-
         }
       }
       importData(split);
       fileReader = null;
-    }
+    };
     fileReader.readAsText(file);
-
   });
 
   const exportButton = document.getElementById("export");
@@ -161,26 +154,24 @@ document.addEventListener("DOMContentLoaded", () => {
       const columnIndex = currentSpreadsheet.getColumnIndexByColumn().get(column);
       const rowIndex = column.getCellIndexByCell().get(cell);
       //Add new empty array for each row
-      if(rowIndex === 0){
+      if (rowIndex === 0) {
         CSVArray.push([]);
       }
 
-      string += (cell.getData().getValue());
+      string += cell.getData().getValue();
       //New line and no comma at the end of each array except for last element in last array
-      if (columnIndex === 26){
-        if(rowIndex !== 999) {
-          string += ("\r\n")
+      if (columnIndex === 26) {
+        if (rowIndex !== 999) {
+          string += "\r\n";
         }
-      }
-
-      else{
-        string += (",");
+      } else {
+        string += ",";
       }
       CSVArray[columnIndex].push(string);
     });
 
-    for(let i = 0; i < CSVArray[0].length; i++){
-      for(let j = 0; j < CSVArray.length; j++){
+    for (let i = 0; i < CSVArray[0].length; i++) {
+      for (let j = 0; j < CSVArray.length; j++) {
         CSVString += CSVArray[j][i];
       }
     }
@@ -189,17 +180,15 @@ document.addEventListener("DOMContentLoaded", () => {
     CSVArray = null;
 
     //File Creation
-    const blob = new Blob([CSVString],  { type: 'text/csv;charset=utf-8;' });
+    const blob = new Blob([CSVString], { type: "text/csv;charset=utf-8;" });
     const url = window.URL.createObjectURL(blob);
     //Automatic Download
-    const hyperlink = document.createElement('a');
+    const hyperlink = document.createElement("a");
     hyperlink.href = url;
-    hyperlink.download = 'data.csv';
+    hyperlink.download = "data.csv";
     document.body.appendChild(hyperlink);
     hyperlink.click();
     document.body.removeChild(hyperlink);
     URL.revokeObjectURL(url);
   });
 });
-
-

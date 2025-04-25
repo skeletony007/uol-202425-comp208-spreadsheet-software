@@ -248,7 +248,7 @@ export class Cell {
     return htmlTableCellElement == null ? this.#createHTMLTableCellElement() : htmlTableCellElement;
   }
 
-  getBackgroundColor(){
+  getBackgroundColor() {
     return this.#backgroundColor;
   }
 
@@ -385,15 +385,14 @@ export class Cell {
 
     return this;
   }
-  renderTextColour(color){
+  renderTextColour(color) {
     const htmlTableCellElement = this.getHTMLTableCellElement();
     htmlTableCellElement.style.color = color;
     return this;
   }
-  renderCellColour(color){
+  renderCellColour(color) {
     const htmlTableCellElement = this.getHTMLTableCellElement();
     htmlTableCellElement.style.backgroundColor = color;
     return this;
   }
 }
-
