@@ -58,7 +58,7 @@ submit.addEventListener('click', function(event) {
     }
     if (passwordContainsNumber == false || passwordContainsSpecialCharacter == false 
         || passwordContainsCapitalLetter == false || passwordContainsLowercaseLetter == false) {
-        alert('Password must contain a number, a special character, a Capital letter and a lowercase letter');
+        alert('All input fields must be completed and your password must contain a number, a special character, a Capital letter and a lowercase letter');
         return;
     }
 
