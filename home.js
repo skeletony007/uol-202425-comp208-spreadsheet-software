@@ -37,39 +37,3 @@ onAuthStateChanged(auth, (user) => {
         window.location.href = 'loginPage.html';
     }
 });
-
-const express = require('express');
-const mysql = require('mysql2');
-const cors = require('cors');
-
-const app2 = express();
-app.use(cors()); // Allow frontend to access backend
-
-const db = mysql.createConnection({
-    host: process.env.DB_HOST,
-    user: process.env.DB_USER,
-    password: process.env.DB_PASSWORD,
-    database: process.env.DB_NAME
-});
-
-// Route to get CSV data
-app2.get('/api/spreadsheet/:uid', (req, res) => {
-  const uid = req.params.uid;
-
-  db.query('SELECT csv_data FROM spreadsheets_csv WHERE uid = ?', [uid], (err, results) => {
-    if (err) {
-      console.error(err);
-      return res.status(500).send('Database error');
-    }
-
-    if (results.length === 0) {
-      return res.status(404).send('No data found');
-    }
-
-    res.send(results[0].csv_data); // send the raw CSV string
-  });
-});
-
-app2.listen(3000, () => {
-  console.log('Server running on http://localhost:3000');
-});
