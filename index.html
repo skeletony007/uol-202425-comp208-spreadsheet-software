@@ -1,27 +1,82 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <title>Spreadsheet Prototype</title>
+        <title>Spreadsheet Editor</title>
         <link rel="stylesheet" href="style.css" />
-        <script src="script.js"></script>
+        <script type="module" src="src/script.js"></script>
     </head>
     <body>
         <div id="toolbar">
-            <button onclick="toggleBold()">B</button>
-            <button onclick="toggleItalic()">I</button>
-            <!-- <button onclick="changeColor()">🎨</button> -->
+            <label for="csv" class="custom-import-button">Import Data</label>
+            <input type="file" id="csv" accept=".csv" />
+            <button id="export">Export Data</button>
+            <button id="bold-button"><b>B</b></button>
+            <button id="italic-button"><i>I</i></button>
+            <button onclick="toggleColorMenu('text')">🎨</button>
+            <button onclick="toggleColorMenu('background')">bg</button>
+            <div id="colorMenu" data-text-color-toggled="false" data-bg-color-toggled="false">
+                <button onclick="changeColor('black')" style="background-color: black"></button>
+                <button
+                    onclick="changeColor('white')"
+                    style="background-color: white; border: black 1px solid"
+                ></button>
+                <button onclick="changeColor('gray')" style="background-color: gray"></button>
+                <button onclick="changeColor('red')" style="background-color: red"></button>
+                <button onclick="changeColor('darkred')" style="background-color: darkred"></button>
+                <button onclick="changeColor('orange')" style="background-color: orange"></button>
+                <button onclick="changeColor('gold')" style="background-color: gold"></button>
+                <button onclick="changeColor('yellow')" style="background-color: yellow"></button>
+                <button onclick="changeColor('olive')" style="background-color: olive"></button>
+                <button onclick="changeColor('green')" style="background-color: green"></button>
+                <button onclick="changeColor('darkgreen')" style="background-color: darkgreen"></button>
+                <button onclick="changeColor('teal')" style="background-color: teal"></button>
+                <button onclick="changeColor('lightseagreen')" style="background-color: lightseagreen"></button>
+                <button onclick="changeColor('aqua')" style="background-color: aqua"></button>
+                <button onclick="changeColor('blue')" style="background-color: blue"></button>
+                <button onclick="changeColor('navy')" style="background-color: navy"></button>
+                <button onclick="changeColor('skyblue')" style="background-color: skyblue"></button>
+                <button onclick="changeColor('purple')" style="background-color: purple"></button>
+                <button onclick="changeColor('indigo')" style="background-color: indigo"></button>
+                <button onclick="changeColor('violet')" style="background-color: violet"></button>
+                <button onclick="changeColor('pink')" style="background-color: pink"></button>
+                <button onclick="changeColor('deeppink')" style="background-color: deeppink"></button>
+                <button onclick="changeColor('brown')" style="background-color: brown"></button>
+                <button onclick="changeColor('chocolate')" style="background-color: chocolate"></button>
+                <button onclick="changeColor('coral')" style="background-color: coral"></button>
+            </div>
+            <input type="text" id="selection-bar" />
             <input type="text" id="formula-bar" placeholder="Enter a formula or select a cell" />
-        </div>
+            <!-- Button to open modal -->
+            <button id="insert-chart-button">Insert Chart</button>
 
-        <div id="spreadsheet-container">
-            <table>
-                <thead>
-                    <tr id="column-headers"></tr>
-                </thead>
-                <tbody id="spreadsheet-body"></tbody>
-            </table>
+            <!-- Modal -->
+            <div id="chart-modal" class="chart-modal">
+                <label>Chart Title: <input type="text" id="chart-title-input" placeholder="e.g., Bar Chart" /></label
+                ><br />
+                <label>Label Range: <input type="text" id="label-range-input" placeholder="e.g., A1:A5" /></label><br />
+                <label>Value Range: <input type="text" id="value-range-input" placeholder="e.g., B1:B5" /></label><br />
+                <label>Chart Type:</label>
+                <select id="chart-type">
+                    <option value="bar">Bar</option>
+                    <option value="line">Line</option>
+                    <option value="pie">Pie</option>
+                </select>
+                <button id="generate-chart">Generate Chart</button>
+                <button onclick="document.getElementById('chart-modal').style.display='none'">Cancel</button>
+            </div>
+        </div>
+        <div id="spreadsheet-wrapper" style="overflow: auto; position: relative">
+            <div id="spreadsheet-container">
+                <table>
+                    <thead>
+                        <tr id="column-headers"></tr>
+                    </thead>
+                    <tbody id="spreadsheet-body"></tbody>
+                </table>
+                <div id="chart-container"></div>
+            </div>
         </div>
     </body>
 </html>

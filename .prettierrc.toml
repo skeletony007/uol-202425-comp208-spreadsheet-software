@@ -8,7 +8,7 @@ bracketSpacing = true
 trailingComma = "all"
 
 [[overrides]]
-files = ["*.js", ".json"]
+files = ["*.js", "*.json", "*.yml"]
 [overrides.options]
 tabWidth = 2
 
