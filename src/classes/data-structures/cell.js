@@ -1,6 +1,7 @@
 import { DataType, NullType, TextType, NumberType, DateType, FormulaType } from "../types/index.js";
 import { DependencyGraph } from "../dependency-graph/index.js";
 import { Column } from "./column.js";
+import {Spreadsheet} from "./spreadsheet.js";
 
 export class Cell {
   /** Special styles applied dynamically (unlike traditional `styles.css`). */
@@ -486,7 +487,8 @@ export class Cell {
       colorHTMLButtonElement.style.width = "20px";
       colorHTMLButtonElement.style.height = "20px";
       colorHTMLButtonElement.addEventListener("click", () => {
-        this.setTextColor(color);
+        let spreadsheet = this.getColumn().getSpreadsheet();
+        spreadsheet.setSelectionTextColor(color);
         htmlDivElement.style.display = "none";
       });
 
@@ -513,7 +515,8 @@ export class Cell {
       backgroundColorHTMLButtonElement.style.width = "20px";
       backgroundColorHTMLButtonElement.style.height = "20px";
       backgroundColorHTMLButtonElement.addEventListener("click", () => {
-        this.setBackgroundColor(color);
+        let spreadsheet = this.getColumn().getSpreadsheet();
+        spreadsheet.setSelectionBackgroundColor(color);
         htmlDivElement.style.display = "none";
       });
 
