@@ -1386,4 +1386,17 @@ export class Spreadsheet {
 
     return csv;
   }
+  setSelectionTextColor(color) {
+    let cells = this.#selectedCells;
+    cells.forEach((cell) => {
+      cell.setTextColor(color);
+    });
+  }
+  setSelectionBackgroundColor(color){
+    let cells = this.#selectedCells;
+    cells.forEach((cell) => {
+      cell.setBackgroundColor(color);
+    });
+  }
 }
+

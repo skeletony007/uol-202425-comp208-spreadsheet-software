@@ -271,7 +271,7 @@ export class Workbook {
     this.setSpreadsheets(this.getSpreadsheets().add(spreadsheet));
     this.#renderTabsHTMLDivElement();
     this.setActiveSpreadsheet(spreadsheet);
-
+    this.getActiveSpreadsheet().getCellByLabel("A1").getHTMLTableCellElement().click();
     return this;
   }
 
