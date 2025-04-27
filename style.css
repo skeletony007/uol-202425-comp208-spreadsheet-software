@@ -8,53 +8,6 @@ body {
     overflow-x: hidden;
 }
 
-#toolbar {
-    position: sticky;
-    top: 0;
-    display: flex;
-    gap: 10px;
-    padding: 10px;
-    background-color: #f4f4f4;
-    width: 100%;
-    justify-content: center;
-    border-bottom: 1px solid #ccc;
-    z-index: 60;
-}
-
-#toolbar button {
-    background-color: white;
-    border: 1px gray solid;
-}
-
-#toolbar button:hover{
-    background-color: lightgray;
-}
-
-#csv{
-    display: none;
-}
-
-.custom-import-button{
-    background-color: white;
-    border: 1px gray solid;
-    font-family: arial, sans-serif;
-    font-size: 0.8em;
-    padding-top: 4px;
-    padding-left: 4px;
-    padding-right: 4px;
-}
-.custom-import-button:hover{
-    background-color: lightgray;
-}
-
-#spreadsheet-container {
-    margin-top: 10px;
-    overflow-x: auto;
-    width: 90%;
-    max-width: 1400px;
-    position: relative;
-}
-
 table {
     border-collapse: collapse;
     width: 100%;
@@ -77,47 +30,6 @@ td:focus {
     outline: 2px solid blue;
 }
 
-#colorButton{
-
-}
-
-#colorMenu{
-    display: none;
-    position: absolute;
-    background-color: #f9f9f9;
-    min-width: 160px;
-    box-shadow: 0px 8px 16px 0px;
-    padding: 12px 16px;
-    margin-top: 25px;
-    margin-left: -100px;
-}
-#colorMenu button{
-    border: none;
-    width: 20px;
-    height: 20px;
-}
-
-#formula-bar{
-    width: 185px;
-}
-
-
-.selected-cell {
-
-}
-
-#chart-modal {
-    display: none;
-    position: fixed;
-    top: 20%;
-    left: 50%;
-    transform: translate(-50%, -20%);
-    padding: 1rem;
-    background: white;
-    border: 1px solid #ccc;
-    z-index: 1000;
-}
-
 .chart-container {
     position: absolute;
     top: 100px;
@@ -128,17 +40,17 @@ td:focus {
 }
 
 .delete-chart-button {
-  position: absolute;
-  top: 5%;
-  right: 3%;
-  background: red;
-  color: white;
-  border: none;
-  border-radius: 50%;
-  width: 20px;
-  height: 20px;
-  font-weight: bold;
-  cursor: pointer;
+    position: absolute;
+    top: 5%;
+    right: 3%;
+    background: red;
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 20px;
+    height: 20px;
+    font-weight: bold;
+    cursor: pointer;
 }
 
 .resize-handle {
@@ -150,4 +62,4 @@ td:focus {
     background: #333;
     cursor: se-resize;
     z-index: 1000;
-  }
+}

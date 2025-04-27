@@ -22,13 +22,54 @@ export class Cell {
     htmlTableCellElementResetItalic: {
       fontStyle: "normal",
     },
+    colorMenuHTMLDivElement: {
+      display: "none",
+      position: "absolute",
+      backgroundColor: "#f9f9f9",
+      minWidth: "160px",
+      boxShadow: "0px 8px 16px 0px",
+      padding: "12px 16px",
+      marginTop: "50px",
+    },
   };
+
+  static colors = [
+    "black",
+    "white",
+    "gray",
+    "red",
+    "darkred",
+    "orange",
+    "gold",
+    "yellow",
+    "olive",
+    "green",
+    "darkgreen",
+    "teal",
+    "lightseagreen",
+    "aqua",
+    "blue",
+    "navy",
+    "skyblue",
+    "purple",
+    "indigo",
+    "violet",
+    "pink",
+    "deeppink",
+    "brown",
+    "chocolate",
+    "coral",
+  ];
 
   #data;
   #column;
 
   #htmlTableCellElement;
   #formulaBarHTMLInputElement;
+  #colorHTMLButtonElement;
+  #backgroundColorHTMLButtonElement;
+  #colorMenuHTMLDivElement;
+  #backgroundColorMenuHTMLDivElement;
 
   #isBold = false;
   #isItalic = false;
@@ -261,6 +302,9 @@ export class Cell {
       throw new Error(`Invalid value for htmlInputElement: ${htmlInputElement}`);
     }
 
+    if (this.#formulaBarHTMLInputElement instanceof HTMLInputElement) {
+      this.#formulaBarHTMLInputElement.replaceWith(htmlInputElement);
+    }
     this.#formulaBarHTMLInputElement = htmlInputElement;
 
     return this;
@@ -275,9 +319,90 @@ export class Cell {
       throw new Error(`Invalid value for htmlTableCellElement: ${htmlTableCellElement}`);
     }
 
+    if (this.#htmlTableCellElement instanceof HTMLTableCellElement) {
+      this.#htmlTableCellElement.replaceWith(htmlTableCellElement);
+    }
     this.#htmlTableCellElement = htmlTableCellElement;
 
     return this;
+  }
+
+  #setColorHTMLButtonElement(htmlButtonElement) {
+    if (!(htmlButtonElement instanceof HTMLButtonElement)) {
+      throw new Error(`Invalid value: ${htmlButtonElement}`);
+    }
+
+    if (this.#colorHTMLButtonElement instanceof HTMLButtonElement) {
+      this.#colorHTMLButtonElement.replaceWith(htmlButtonElement);
+    }
+    this.#colorHTMLButtonElement = htmlButtonElement;
+
+    return this;
+  }
+
+  setBackgroundColorHTMLButtonElement(htmlButtonElement) {
+    if (!(htmlButtonElement instanceof HTMLButtonElement)) {
+      throw new Error(`Invalid value: ${htmlButtonElement}`);
+    }
+
+    if (this.#backgroundColorHTMLButtonElement instanceof HTMLButtonElement) {
+      this.#backgroundColorHTMLButtonElement.replaceWith(htmlButtonElement);
+    }
+    this.#backgroundColorHTMLButtonElement = htmlButtonElement;
+
+    return this;
+  }
+
+  #setColorMenuHTMLDivElement(colorMenuHTMLDivElement) {
+    if (!(colorMenuHTMLDivElement instanceof HTMLDivElement)) {
+      throw new Error(`Invalid value: ${colorMenuHTMLDivElement}`);
+    }
+
+    if (this.#colorMenuHTMLDivElement instanceof HTMLDivElement) {
+      this.#colorMenuHTMLDivElement.replaceWith(colorMenuHTMLDivElement);
+    } else {
+      this.#colorMenuHTMLDivElement = colorMenuHTMLDivElement;
+    }
+
+    return this;
+  }
+
+  #setBackgroundColorMenuHTMLDivElement(backgroundColorMenuHTMLDivElement) {
+    if (!(backgroundColorMenuHTMLDivElement instanceof HTMLDivElement)) {
+      throw new Error(`Invalid value: ${backgroundColorMenuHTMLDivElement}`);
+    }
+
+    if (this.#backgroundColorMenuHTMLDivElement instanceof HTMLDivElement) {
+      this.#backgroundColorMenuHTMLDivElement.replaceWith(backgroundColorMenuHTMLDivElement);
+    } else {
+      this.#backgroundColorMenuHTMLDivElement = backgroundColorMenuHTMLDivElement;
+    }
+
+    return this;
+  }
+
+  #getColorHTMLButtonElement() {
+    const colorHTMLButtonElement = this.#colorHTMLButtonElement;
+    return colorHTMLButtonElement == null ? this.#createColorHTMLButtonElement() : colorHTMLButtonElement;
+  }
+
+  #getBackgroundColorHTMLButtonElement() {
+    const backgroundColorHTMLButtonElement = this.#backgroundColorHTMLButtonElement;
+    return backgroundColorHTMLButtonElement == null
+      ? this.#createBackgroundColorHTMLButtonElement()
+      : backgroundColorHTMLButtonElement;
+  }
+
+  #getColorMenuHTMLDivElement() {
+    const colorMenuHTMLDivElement = this.#colorMenuHTMLDivElement;
+    return colorMenuHTMLDivElement == null ? this.#createColorMenuHTMLDivElement() : colorMenuHTMLDivElement;
+  }
+
+  #getBackgroundColorMenuHTMLDivElement() {
+    const backgroundColorMenuHTMLDivElement = this.#backgroundColorMenuHTMLDivElement;
+    return backgroundColorMenuHTMLDivElement == null
+      ? this.#createBackgroundColorMenuHTMLDivElement()
+      : backgroundColorMenuHTMLDivElement;
   }
 
   /** @returns {HTMLInputElement} A standard <input> element */
@@ -308,9 +433,12 @@ export class Cell {
     htmlTableCellElement.contentEditable = false;
 
     htmlTableCellElement.addEventListener("click", () => {
-      this.getColumn().getSpreadsheet().setSelectedCells([this]);
-      this.getColumn().getSpreadsheet().setFormulaBarHTMLInputElement(this.#getFormulaBarHTMLInputElement());
-      console.log(this.#data);
+      const spreadsheet = this.getColumn().getSpreadsheet();
+
+      spreadsheet.setSelectedCells([this]);
+      spreadsheet.setFormulaBarHTMLInputElement(this.#getFormulaBarHTMLInputElement());
+      spreadsheet.setColorHTMLButtonElement(this.#getColorHTMLButtonElement());
+      spreadsheet.setBackgroundColorHTMLButtonElement(this.#getBackgroundColorHTMLButtonElement());
     });
     htmlTableCellElement.addEventListener("dblclick", () => {
       if (this.#getIsEditing()) return;
@@ -319,8 +447,12 @@ export class Cell {
       htmlTableCellElement.contentEditable = true;
       htmlTableCellElement.focus();
 
-      this.getColumn().getSpreadsheet().setSelectedCells([this]);
-      this.getColumn().getSpreadsheet().setFormulaBarHTMLInputElement(this.#getFormulaBarHTMLInputElement());
+      const spreadsheet = this.getColumn().getSpreadsheet();
+
+      spreadsheet.setSelectedCells([this]);
+      spreadsheet.setFormulaBarHTMLInputElement(this.#getFormulaBarHTMLInputElement());
+      spreadsheet.setColorHTMLButtonElement(this.#getColorHTMLButtonElement());
+      spreadsheet.setBackgroundColorHTMLButtonElement(this.#getBackgroundColorHTMLButtonElement());
     });
     htmlTableCellElement.addEventListener("blur", () => {
       this.#setIsEditing(false);
@@ -335,6 +467,96 @@ export class Cell {
     this.renderCell();
 
     return htmlTableCellElement;
+  }
+
+  #createColorMenuHTMLDivElement() {
+    const htmlDivElement = document.createElement("div");
+
+    Object.assign(htmlDivElement.style, Cell.style.colorMenuHTMLDivElement);
+
+    // colorMenu is hidden initially
+    document.body.appendChild(htmlDivElement);
+
+    for (const color of Cell.colors) {
+      const colorHTMLButtonElement = document.createElement("button");
+      colorHTMLButtonElement.style.backgroundColor = color;
+      colorHTMLButtonElement.style.border = "none";
+      colorHTMLButtonElement.style.width = "20px";
+      colorHTMLButtonElement.style.height = "20px";
+      colorHTMLButtonElement.addEventListener("click", () => {
+        this.setTextColor(color);
+        htmlDivElement.style.display = "none";
+      });
+
+      htmlDivElement.appendChild(colorHTMLButtonElement);
+    }
+
+    this.#setColorMenuHTMLDivElement(htmlDivElement);
+
+    return htmlDivElement;
+  }
+
+  #createBackgroundColorMenuHTMLDivElement() {
+    const htmlDivElement = document.createElement("div");
+
+    Object.assign(htmlDivElement.style, Cell.style.colorMenuHTMLDivElement);
+
+    // backgroundColorMenu is hidden initially
+    document.body.appendChild(htmlDivElement);
+
+    for (const color of Cell.colors) {
+      const backgroundColorHTMLButtonElement = document.createElement("button");
+      backgroundColorHTMLButtonElement.style.backgroundColor = color;
+      backgroundColorHTMLButtonElement.style.border = "none";
+      backgroundColorHTMLButtonElement.style.width = "20px";
+      backgroundColorHTMLButtonElement.style.height = "20px";
+      backgroundColorHTMLButtonElement.addEventListener("click", () => {
+        this.setBackgroundColor(color);
+        htmlDivElement.style.display = "none";
+      });
+
+      htmlDivElement.appendChild(backgroundColorHTMLButtonElement);
+    }
+
+    this.#setBackgroundColorMenuHTMLDivElement(htmlDivElement);
+
+    return htmlDivElement;
+  }
+
+  #createColorHTMLButtonElement() {
+    const htmlButtonElement = document.createElement("button");
+
+    htmlButtonElement.textContent = "🎨";
+    htmlButtonElement.addEventListener("click", () => {
+      const colorHTMLButtonElement = this.#getColorMenuHTMLDivElement();
+      if (colorHTMLButtonElement.style.display != "none") {
+        colorHTMLButtonElement.style.display = "none";
+      } else {
+        colorHTMLButtonElement.style.display = "block";
+      }
+    });
+
+    this.#setColorHTMLButtonElement(htmlButtonElement);
+
+    return htmlButtonElement;
+  }
+
+  #createBackgroundColorHTMLButtonElement() {
+    const backgroundColorHTMLButtonElement = document.createElement("button");
+
+    backgroundColorHTMLButtonElement.textContent = "bg";
+    backgroundColorHTMLButtonElement.addEventListener("click", () => {
+      const backgroundColorHTMLButtonElement = this.#getBackgroundColorMenuHTMLDivElement();
+      if (backgroundColorHTMLButtonElement.style.display != "none") {
+        backgroundColorHTMLButtonElement.style.display = "none";
+      } else {
+        backgroundColorHTMLButtonElement.style.display = "block";
+      }
+    });
+
+    this.setBackgroundColorHTMLButtonElement(backgroundColorHTMLButtonElement);
+
+    return backgroundColorHTMLButtonElement;
   }
 
   /**

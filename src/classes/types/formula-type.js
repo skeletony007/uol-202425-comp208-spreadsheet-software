@@ -96,6 +96,24 @@ export class FormulaType extends DataType {
         cause ? cause : dataType.getCell(),
       );
 
+    // Formula is a cross workbook reference (e.g. "=Sheet2!E4")
+    const crossWorkbookSingleCellReferenceMatch = formulaTypeValue.match(/^=([A-Za-z0-9_]+)!([A-Z]+)(\d+)$/);
+    if (crossWorkbookSingleCellReferenceMatch)
+      return this.evaluate(
+        dataType
+          .getCell()
+          .getColumn()
+          .getSpreadsheet()
+          .getWorkbook()
+          .getSpreadsheetsByName()
+          .get(crossWorkbookSingleCellReferenceMatch[1])
+          .getCellByLabel(`${crossWorkbookSingleCellReferenceMatch[2]}${crossWorkbookSingleCellReferenceMatch[3]}`)
+          .getData(),
+        new Set(visited).add(dataType),
+        dataType,
+        cause ? cause : dataType.getCell(),
+      );
+
     throw new Error(`Could not evaluate formula: ${formulaTypeValue}`);
   }
 
