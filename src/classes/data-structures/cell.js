@@ -268,6 +268,8 @@ export class Cell {
     this.setData(matchingType.parse(text));
     this.renderCell();
     this.#renderFormulaBar();
+
+    return this;
   }
 
   /**
