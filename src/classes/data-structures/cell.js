@@ -531,7 +531,7 @@ export class Cell {
   #createColorHTMLButtonElement() {
     const htmlButtonElement = document.createElement("button");
 
-    htmlButtonElement.textContent = "🎨";
+    htmlButtonElement.textContent = "🎨A";
     htmlButtonElement.addEventListener("click", () => {
       const colorHTMLButtonElement = this.#getColorMenuHTMLDivElement();
       if (colorHTMLButtonElement.style.display != "none") {
@@ -549,7 +549,7 @@ export class Cell {
   #createBackgroundColorHTMLButtonElement() {
     const backgroundColorHTMLButtonElement = document.createElement("button");
 
-    backgroundColorHTMLButtonElement.textContent = "bg";
+    backgroundColorHTMLButtonElement.textContent = "🪣";
     backgroundColorHTMLButtonElement.addEventListener("click", () => {
       const backgroundColorHTMLButtonElement = this.#getBackgroundColorMenuHTMLDivElement();
       if (backgroundColorHTMLButtonElement.style.display != "none") {
