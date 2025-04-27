@@ -1370,7 +1370,7 @@ export class Spreadsheet {
   #exportCSV() {
     let csv = "";
 
-    const array = this.#getColumns().map((column) => column.getCells().map((cell) => cell.getData().getValue()));
+    const array = this.#getColumns().map((column) => column.getCells().map((cell) => cell.getHTMLTableCellElement().innerHTML));
 
     // Assumes all columns are of the same length
     const entriesLength = array[0].length;

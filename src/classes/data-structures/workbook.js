@@ -424,7 +424,7 @@ export class Workbook {
           } while (spreadsheets.has(name));
           return name;
         })(),
-        csv.split("\n").map((record) => record.split(",").map((feild) => feild.trim().replace(/\r+/g, ""))),
+        csv.split("\n").map((record) => record.split(",").map((field) => field.trim().replace(/\r+/g, ""))),
       ),
     );
     return this;
