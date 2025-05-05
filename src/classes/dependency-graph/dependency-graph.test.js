@@ -41,7 +41,7 @@ describe("Using the graph", () => {
 
   test("get dependencies by source", () => {
     expect(dependencyGraph.recursiveGetDependentsBySource(null)).toEqual([]);
-    expect(dependencyGraph.recursiveGetDependentsBySource("A")).toEqual(expect.arrayContaining(["B", "C", "D"]));
+    expect(dependencyGraph.recursiveGetDependentsBySource("A").sort()).toEqual(["B", "C", "D"].sort());
     expect(dependencyGraph.recursiveGetDependentsBySource("B")).toEqual(["D"]);
     expect(dependencyGraph.recursiveGetDependentsBySource("C")).toEqual([]);
 
@@ -49,7 +49,7 @@ describe("Using the graph", () => {
     dependencyGraph.addDependency("A", "B", 1); // duplicate with different cause
 
     expect(dependencyGraph.recursiveGetDependentsBySource(null)).toEqual([]);
-    expect(dependencyGraph.recursiveGetDependentsBySource("A")).toEqual(expect.arrayContaining(["B", "C", "D"]));
+    expect(dependencyGraph.recursiveGetDependentsBySource("A").sort()).toEqual(["B", "C", "D"].sort());
     expect(dependencyGraph.recursiveGetDependentsBySource("B")).toEqual(["D"]);
     expect(dependencyGraph.recursiveGetDependentsBySource("C")).toEqual([]);
   });
@@ -62,7 +62,7 @@ describe("Using the graph", () => {
   test("remove dependencies by cause", () => {
     expect(() => dependencyGraph.removeDependenciesByCause(null)).not.toThrow();
 
-    expect(dependencyGraph.recursiveGetDependentsBySource("A")).toEqual(expect.arrayContaining(["B", "C", "D"]));
+    expect(dependencyGraph.recursiveGetDependentsBySource("A").sort()).toEqual(["B", "C", "D"].sort());
     expect(dependencyGraph.recursiveGetDependentsBySource("B")).toEqual(["D"]);
     expect(dependencyGraph.recursiveGetDependentsBySource("C")).toEqual([]);
 
@@ -71,7 +71,7 @@ describe("Using the graph", () => {
     dependencyGraph.removeDependenciesByCause(0);
 
     // "D" is removed because no causes for source "B" remain
-    expect(dependencyGraph.recursiveGetDependentsBySource("A")).toEqual(expect.arrayContaining(["B", "C"]));
+    expect(dependencyGraph.recursiveGetDependentsBySource("A").sort()).toEqual(["B", "C"].sort());
     // Removed because no causes for source remain
     expect(dependencyGraph.recursiveGetDependentsBySource("B")).toEqual([]);
     // Removed because no causes for source remain
