@@ -82,10 +82,14 @@ export class Column {
    * @see {@link Cell#getCompatibleTypes}
    */
   getCompatibleTypes() {
-    return this.getCells()
-      .map((cell) => cell.getCompatibleTypes())
-      .reduce((acc, dataTypes) => acc.filter((dataType) => dataTypes.includes(dataType)))
-      .filter((dataType) => !(dataType == NullType || dataType == FormulaType));
+    const cells = this.getCells();
+    return (
+      cells.length === 0
+        ? Cell.getAvailableTypes()
+        : cells
+            .map((cell) => cell.getCompatibleTypes())
+            .reduce((acc, dataTypes) => acc.filter((dataType) => dataTypes.includes(dataType)))
+    ).filter((dataType) => !(dataType == NullType || dataType == FormulaType));
   }
 
   /**

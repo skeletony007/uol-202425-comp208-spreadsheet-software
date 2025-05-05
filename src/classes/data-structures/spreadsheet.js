@@ -117,7 +117,7 @@ export class Spreadsheet {
     }
 
     this.setName(name);
-    this.#setColumns(columns);
+    this.setColumns(columns);
   }
 
   /**
@@ -228,7 +228,7 @@ export class Spreadsheet {
    *
    * @returns {Column[]} Columns
    */
-  #getColumns() {
+  getColumns() {
     return this.#columns;
   }
 
@@ -256,7 +256,7 @@ export class Spreadsheet {
    * @returns {Column}
    */
   #getColumnByLabel(label) {
-    return this.#getColumns()[Spreadsheet.getColumnIndexByLabel(label)];
+    return this.getColumns()[Spreadsheet.getColumnIndexByLabel(label)];
   }
 
   /**
@@ -273,7 +273,7 @@ export class Spreadsheet {
    * @returns {this} Spreadsheet
    * @see {@link Column#setSpreadsheet}
    */
-  #setColumns(columns) {
+  setColumns(columns) {
     // TODO: Spreadsheet#renderHTMLTableElement
     for (let i = 0; i < columns.length; i++) {
       const column = columns[i];
@@ -824,7 +824,7 @@ export class Spreadsheet {
 
     Object.assign(htmlTableElement.style, Spreadsheet.style.htmlTableElement);
 
-    const htmlTableCellElementColumnArray = this.#getColumns().map((column) =>
+    const htmlTableCellElementColumnArray = this.getColumns().map((column) =>
       column.getCells().map((cell) => cell.getHTMLTableCellElement()),
     );
 
@@ -833,7 +833,7 @@ export class Spreadsheet {
     // Create header row
     const htmlTableRowElement = document.createElement("tr");
     htmlTableRowElement.appendChild(document.createElement("th")); // blank top left corner
-    for (let i = 0; i < this.#getColumns().length; i++) {
+    for (let i = 0; i < this.getColumns().length; i++) {
       const htmlTableHeaderElement = document.createElement("th");
       htmlTableHeaderElement.textContent = Spreadsheet.getColumnLabelByIndex(i);
       htmlTableRowElement.appendChild(htmlTableHeaderElement);
@@ -1370,7 +1370,7 @@ export class Spreadsheet {
   #exportCSV() {
     let csv = "";
 
-    const array = this.#getColumns().map((column) => column.getCells().map((cell) => cell.getHTMLTableCellElement().innerHTML));
+    const array = this.getColumns().map((column) => column.getCells().map((cell) => cell.getHTMLTableCellElement().innerHTML));
 
     // Assumes all columns are of the same length
     const entriesLength = array[0].length;
