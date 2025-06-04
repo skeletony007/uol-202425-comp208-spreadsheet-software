@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+    <head>
+        <title> Login Page </title>
+        <link rel="stylesheet" type="text/css" href="LoginStylesheet.css">
+        <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+        <!-- Used boxicons.com for icons such as padlock next to password input box-->
+        <script type="module" src="login.js" defer></script>
+    </head>
+    <body>
+        <div class="loginBox">
+            <form action="">
+                <h1> Login </h1>
+                <div class="inputBox">
+                    <input type="text" placeholder="Email" id="email" required>
+                    <i class='bx bxs-envelope'></i>
+                    <!-- icon from boxicons used-->
+                </div>
+                <div class="inputBox">
+                    <input type="password" placeholder="Password" id="password" required>
+                    <i class='bx bxs-lock-alt'></i>
+                    <!-- icon from boxicons used-->
+                </div>
+                <button type="submit" class="buttonClass" id="submit"> Login </button>
+                <!-- Need link to rest of program -->
+                <div class="registerLink">
+                    <p>Don't have an account? <a href="registerPage.html">Register</a></p>
+                </div>
+            </form>
+        </div>
+</html>

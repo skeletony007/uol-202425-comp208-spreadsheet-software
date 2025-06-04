@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title> Register Page </title>
+        <link rel="stylesheet" type="text/css" href="registerStylesheet.css">
+        <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+        <!-- Used boxicons.com for icons such as padlock next to password input box-->
+         <script type="module" src="register.js" defer></script>
+    </head>
+    <body>
+        <div class="registerBox">
+            <form action="">
+                <h1> Register </h1>
+                <div class="inputBox">
+                    <input type="text" placeholder="Email" required id="email">
+                    <i class='bx bxs-envelope'></i>
+                    <!-- icon from boxicons used-->
+                </div>
+                <div class="inputBox">
+                    <input type="password" placeholder="Password" required id="password">
+                    <i class='bx bxs-lock-alt'></i>
+                    <!-- icon from boxicons used-->
+                </div>
+                <div class="inputBox">
+                    <input type="password" placeholder="Confirm Password" required id="confirmPassword">
+                    <i class='bx bxs-lock-alt'></i>
+                    <!-- icon from boxicons used-->
+                </div>
+                <button type="submit" class="buttonClass" id="submit"> Register </button>
+                <!-- Need link to rest of program -->
+                <div class="loginLink">
+                    <p>Already have an account? <a href="loginPage.html">Login</a></p>
+                </div>
+            </form>
+    </body>
